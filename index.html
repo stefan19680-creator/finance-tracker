@@ -511,7 +511,7 @@ const PLAN=[
 </script>
 <script>
 {
-const VERSION='1.0.1';
+const VERSION='1.0.2';
 const MONL=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const MON=['Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const SPECIAL=['Fixkosten','Jahreskosten','Sparen & Umbuchung','Einnahme','Ignorieren','Nicht zugeordnet'];
@@ -625,7 +625,7 @@ async function resumeFS(){
 async function unlockWith(txt){let f;try{f=JSON.parse(txt)}catch(e){return ensureKey()}if(!f.ct)return ensureKey();
  for(;;){const r=await ask({title:'Passwort der Sicherungsdatei',text:'Gib das Passwort ein, mit dem diese Datei verschlüsselt ist.',fields:[{l:'Passwort',t:'password',ac:'current-password'}],buttons:[{l:'Abbrechen',v:null},{l:'Weiter',v:true,p:1}]});
   if(!r.v)return false;try{const o=await decryptFile(f,r.vals[0]);SESS.key=o.key;SESS.salt=o.salt;return true}catch(e){toast('Falsches Passwort.')}}}
-function status(){const e=$('sState');if(!e||!S)return;const un=S.meta.ts>S.meta.saved;e.textContent=FS.ok?'Auto-Sicherung aktiv · '+dt(S.meta.saved):un?'Nicht gesicherte Änderungen · letzte Sicherung: '+dt(S.meta.saved):'Gesichert: '+dt(S.meta.saved)}
+function status(){if(!S)return;const un=S.meta.ts>S.meta.saved;const t=FS.ok?'Auto-Sicherung aktiv · '+dt(S.meta.saved):!S.meta.saved?'Noch keine Sicherung auf diesem Gerät':un?'Nicht gesicherte Änderungen · letzte Sicherung: '+dt(S.meta.saved):'Gesichert: '+dt(S.meta.saved);['sState','sState2'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
 
 /* ---------- Familienbeihilfe 2026/2027 ---------- */
 const STAF={2:8.6,3:21.1,4:32.1,5:38.9,6:43.4};
@@ -1004,7 +1004,7 @@ function viewData(){
  <div class="tool"><h3>Zurücksetzen</h3><p class="hint">Löscht alle Eingaben auf diesem Gerät und lädt die Beispielwerte. Sicherungsdateien bleiben unberührt.</p><button class="btn" type="button" id="dReset">Alles zurücksetzen</button></div>`;
 }
 function bindData(){
- const s2=$('sState2');if(s2)s2.textContent=$('sState').textContent;
+ status();
  $('dSave').addEventListener('click',doSave);
  $('dLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)readBackup(await f.text())});
  const lk=$('dLock');if(lk)lk.addEventListener('click',()=>{SESS.key=null;SESS.salt=null;FS.ok=false;show();toast('Passwort aus dem Speicher entfernt.')});
