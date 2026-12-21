@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Geld mit System</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Geld mit System">
+<meta name="theme-color" content="#0a2540">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#ffffff,#0b1d33);--ink:light-dark(#0a2540,#eaf4ff);--mut:light-dark(#4a5d75,#a9bdd4);--line:light-dark(#dbe4ee,#1f3b5e);--card:light-dark(#f2f6fb,#102a4b);--ok:light-dark(#0b7a55,#6be0b0);--warn:light-dark(#c2185b,#ff8fb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.scroll,pre{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:14px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sea);color:#fff;padding:calc(clamp(28px,4vw,56px) + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(24px,3vw,40px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.bar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.bar2 button{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:600;cursor:pointer}
+.bar2 span{font-size:14px;color:#c9e6ff}
+.hero .in{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+.hero h1{font-weight:300;font-size:clamp(38px,6vw,64px);letter-spacing:-.01em}
+.hero p.sub{color:#c9e6ff;max-width:60ch;margin:10px 0 0;font-size:17px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:end}
+.prog{min-width:220px}
+.prog b{font-size:34px;font-weight:300;color:var(--sky)}
+.prog .bar{height:8px;border-radius:4px;background:#1c3f66;margin-top:6px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--sky);width:0}
+.flow h2{font-size:15px;font-weight:500;color:#c9e6ff;margin-bottom:10px}
+.river{display:flex;height:clamp(84px,11vw,128px);border-radius:10px;overflow:hidden;background:#13355a}
+.river div{display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;color:var(--sea);font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;transition:flex-basis .4s}
+.river div b{font-size:clamp(15px,1.8vw,20px);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:18px}
+.figs div{border-top:1px solid #2b5480;padding-top:10px}
+.figs span{display:block;color:#c9e6ff;font-size:14px}
+.figs b{font-size:clamp(28px,4vw,42px);font-weight:300;line-height:1.1}
+.figs .hot b{color:var(--pink);font-weight:500}
+.note{font-size:13.5px;color:#9fc0de;margin:12px 0 0}
+</style>
+<header class="hero" id="start">
+ <div class="in">
+  <div class="top">
+   <div>
+    <h1>Geld mit System</h1>
+    <p class="sub">Euer 12-Wochen-Kurs für ein Familien-Finanzsystem, das sich selbst trägt: sieben Module, drei Bonusmodule, Rechner zu jeder Lektion – mit österreichischen Regeln und Beträgen.</p>
+   </div>
+   <div class="prog"><span>Fortschritt</span><br><b id="pPct">0 %</b> <span id="pTxt"></span><div class="bar"><i id="pBar"></i></div><div class="bar2"><button type="button" id="bSave">Sichern</button><span id="sState"></span></div></div>
+  </div>
+  <div class="flow">
+   <h2>So fließt euer Monatseinkommen – aktualisiert sich mit jedem Rechner im Kurs</h2>
+   <div class="river" id="river"></div>
+   <div class="figs">
+    <div><span>Einnahmen pro Monat</span><b id="hInc">–</b></div>
+    <div><span>Fest verplant (Fix, Jahr, Alltag)</span><b id="hOut">–</b></div>
+    <div><span>Geht in Spartöpfe</span><b id="hSav">–</b></div>
+    <div class="hot"><span>Noch ohne Aufgabe</span><b id="hFree">–</b></div>
+   </div>
+   <p class="note" id="hYear"></p>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--sea);border-top:1px solid #1d4370;padding-top:env(safe-area-inset-top,0px)}
+.nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:#d8ecff;text-decoration:none;padding:9px 14px;border-radius:999px;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+.nav a:hover{background:#163a62}
+.nav a.on{background:var(--sky);color:var(--sea);font-weight:600}
+.nav a .ck{color:var(--pink)}
+.nav a.on .ck{color:var(--sea)}
+</style>
+<nav class="nav" aria-label="Module"><div class="scroll" id="nav"></div></nav>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) 64px max(5vw,16px,env(safe-area-inset-left,0px))}
+.mhead{display:grid;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.mhead .k{color:var(--mut);font-size:15px}
+.mhead h2{font-size:clamp(32px,4.6vw,50px);font-weight:300}
+.mhead p{max-width:68ch;margin:6px 0 0;font-size:18px;color:var(--mut)}
+.grid{display:grid;gap:clamp(24px,4vw,48px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 300px}}
+.lesson{border-bottom:1px solid var(--line);padding:6px 0 26px;margin-bottom:22px}
+.lesson h3{font-size:clamp(22px,2.6vw,28px);font-weight:500;margin:8px 0 12px}
+.lesson .n{color:var(--pink);font-weight:600;font-size:15px}
+.lesson p,.lesson li{max-width:70ch}
+.lesson ul,.lesson ol{padding-left:1.2em}
+.lesson li{margin:4px 0}
+.box{background:var(--card);border-radius:10px;padding:14px 18px;margin:16px 0;max-width:70ch}
+.box b:first-child{display:block;margin-bottom:4px}
+.at{border-left:4px solid var(--sky)}
+.done{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500;width:max-content;max-width:100%;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid var(--line)}
+.done input{width:22px;height:22px;accent-color:var(--pink)}
+.done.y{background:var(--card);color:var(--ok)}
+aside .side{position:sticky;top:76px;display:grid;gap:18px}
+aside h4{margin:0 0 8px;font-size:17px}
+.tasks label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.tasks input{width:20px;height:20px;margin-top:3px;accent-color:var(--pink);flex:none}
+.toc a{display:block;color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:1px solid var(--line)}
+.toc a span{color:var(--ok)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:500}
+.btn.p{background:var(--sea);color:#fff;border-color:var(--sea)}
+:root[data-theme=dark] .btn.p{background:var(--sky);color:var(--sea);border-color:var(--sky)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.p{background:var(--sky);color:var(--sea);border-color:var(--sky)}}
+.btn.s{min-height:36px;padding:4px 12px;font-size:15px}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.tool{background:var(--card);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin:10px 0 30px}
+.tool h3{font-size:24px;font-weight:500;margin:0 0 4px}
+.tool .hint{color:var(--mut);font-size:14.5px;margin:0 0 14px}
+.tool table{width:100%;border-collapse:collapse}
+.tool th{text-align:left;font-weight:500;color:var(--mut);font-size:14px;padding:6px 6px;border-bottom:1px solid var(--line)}
+.tool td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tool td.r,.tool th.r{text-align:right}
+.tool input[type=text],.tool input[type=date],.tool select,.tool textarea{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.tool input.num{text-align:right;max-width:130px}
+.tool textarea{min-height:70px}
+.x{border:0;background:none;cursor:pointer;color:var(--mut);font-size:22px;width:40px;height:40px;border-radius:8px}
+.x:hover{color:var(--warn);background:var(--bg)}
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px;align-items:baseline}
+.sum div span{display:block;color:var(--mut);font-size:14px}
+.sum div b{font-size:28px;font-weight:400}
+.sum .acc b{color:var(--pink);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 18px}
+.fields label{display:grid;gap:4px;font-size:14.5px;color:var(--mut)}
+.fields label input,.fields label select{color:var(--ink)}
+.rows{display:grid;gap:6px;margin-top:12px}
+.row{display:grid;grid-template-columns:minmax(70px,9em) minmax(0,1fr) minmax(80px,8em);gap:10px;align-items:center;font-size:14.5px}
+.row .tr{height:22px;background:var(--bg);border-radius:4px;overflow:hidden;position:relative}
+.row .tr i{position:absolute;inset:0 auto 0 0;background:var(--sky)}
+.row .tr i.neg{background:var(--pink)}
+.row .tr i.ist{background:var(--pink);opacity:.85;height:8px;top:auto;bottom:0}
+.row b{text-align:right;font-weight:500}
+.msg{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--bg);max-width:72ch}
+.msg.w{border-left:4px solid var(--pink)}
+.msg.g{border-left:4px solid var(--ok)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pink)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:14px}
+.cmp>div{background:var(--bg);border-radius:10px;padding:14px 16px;border:1px solid var(--line)}
+.cmp>div.best{border:2px solid var(--pink)}
+.cmp h5{margin:0 0 6px;font-size:16px}
+.cmp p{margin:4px 0;font-size:15px}
+.acct{display:grid;gap:10px;margin-top:10px}
+.acct>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;background:var(--bg);border-radius:10px;padding:12px 16px;border-left:5px solid var(--sky)}
+.acct>div small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.acct b.a{font-size:20px;font-weight:500}
+.goal{font-size:19px;line-height:1.5;background:var(--bg);border-radius:10px;padding:16px 18px;margin-top:14px;border-left:5px solid var(--pink)}
+.plan{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.plan>div{background:var(--card);border-radius:12px;padding:16px}
+.plan h4{margin:0 0 4px;font-size:18px}
+.plan .wk{color:var(--pink);font-weight:600;font-size:14px}
+footer{background:var(--sea);color:#c9e6ff;padding:32px max(5vw,16px) calc(32px + env(safe-area-inset-bottom,0px))}
+footer .in{max-width:1240px;margin:0 auto;display:grid;gap:14px}
+footer a{color:var(--sky)}
+footer textarea{width:100%;min-height:90px;border-radius:8px;border:1px solid #2b5480;background:#0f2e50;color:#fff;padding:8px;font-size:14px}
+footer .btn{background:transparent;color:#fff;border-color:#2b5480}
+footer details{max-width:80ch}
+footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:#fff}
+</style>
+<footer>
+ <div class="in">
+  <p style="margin:0;max-width:80ch">Alle Daten bleiben auf diesem Gerät. Die App sendet nichts ins Internet – Sicherungen sind verschlüsselte Dateien, die ihr selbst ablegt (z. B. in iCloud Drive). Kein Ersatz für Steuer-, Rechts- oder Anlageberatung. Österreichische Beträge: Stand Dezember 2026. <a href="#sicherung">Sicherung &amp; Einstellungen</a> · Version <span id="ver"></span></p>
+  <details>
+   <summary>Quellen für die österreichischen Beträge</summary>
+   <ul>
+    <li>Bundeskanzleramt: Familienbeihilfenbeträge 2025–2027 (bundeskanzleramt.gv.at)</li>
+    <li>oesterreich.gv.at: Höhe der Familienbeihilfe</li>
+    <li>Bundeskanzleramt: Mehrkindzuschlag</li>
+    <li>finanz.at: Familienbonus-Aufteilung ab 2027</li>
+    <li>BMF: Familienbonus Plus</li>
+    <li>finanz.at: ORF-Beitrag und Landesabgaben</li>
+   </ul>
+  </details>
+ </div>
+</footer>
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,15,30,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.on{display:flex}
+.dl{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
+.dl h3{font-size:22px;font-weight:500;margin:0 0 8px}
+.dl p{margin:6px 0 12px}
+.dl input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:4px 0 10px;font-size:16px}
+.dl .bt{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+.dl .err{color:var(--warn);min-height:1.2em;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--sea);color:#fff;padding:12px 20px;border-radius:999px;z-index:60;display:none;max-width:90vw}
+.toast.on{display:block}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dl" id="dl"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const MODS=[
+{id:'fundament',nr:'Modul 1',title:'Fundament',lead:'Warum ein gutes Einkommen allein nicht reicht und wie ihr eure ehrliche Ausgangslage feststellt.',tool:'income',
+lessons:[
+{t:'Das Leck heißt nicht Disziplin, sondern fehlende Struktur',h:`
+<p>Wenn trotz zwei Einkommen am Monatsende nichts übrig bleibt, liegt das fast nie an einem einzelnen großen Fehler. Es sind hunderte kleine Entscheidungen, die niemand bewusst trifft: der Wocheneinkauf, der doch 40 € teurer wird, das Abo, das seit zwei Jahren läuft, der Restaurantbesuch, weil am Freitag keiner mehr kochen mag.</p>
+<p>Dahinter steckt ein bekanntes Muster: <b>Ausgaben wachsen mit dem Einkommen mit.</b> Jede Gehaltserhöhung, jeder Bonus wird nach ein paar Monaten zum neuen Normal. Das passiert nicht aus Leichtsinn, sondern weil Geld, das keine Aufgabe hat, vom Alltag verbraucht wird. Ein Girokonto mit 2.000 € Plus fühlt sich wie „genug da“ an – auch wenn in drei Wochen die Versicherung, das Pickerl und die Schulskikurs-Rechnung kommen.</p>
+<p>Die Lösung dieses Kurses ist deshalb kein strenges Sparen, sondern ein <b>System</b>: Jeder Euro bekommt eine Aufgabe, bevor der Monat beginnt. Wenn das einmal eingerichtet ist, läuft der größte Teil automatisch, und ihr müsst nicht jeden Tag Disziplin aufbringen.</p>
+<div class="box"><b>Der Grundsatz des ganzen Kurses</b>Erst wird verteilt, dann wird ausgegeben. Nicht: ausgeben und schauen, was übrig bleibt.</div>`},
+{t:'Bestandsaufnahme: Was kommt wirklich herein?',h:`
+<p>Bevor ihr irgendetwas plant, braucht ihr eine ehrliche Zahl für eure Einnahmen. In Österreich ist das bei Familien komplizierter, als es aussieht, weil mehrere Quellen zusammenkommen:</p>
+<ul>
+<li><b>Nettogehälter</b> beider Partner – die laufenden 12 Monatsbezüge.</li>
+<li><b>Familienbeihilfe und Kinderabsetzbetrag</b> – kommen gemeinsam aufs Konto, frühestens am 6. des Monats.</li>
+<li><b>13. und 14. Gehalt</b> (Urlaubs- und Weihnachtsgeld) – meistens im Juni und November. Sie sind begünstigt besteuert und deshalb netto oft höher, als man erwartet.</li>
+<li><b>Sonstiges</b>: Nebeneinkünfte, Mieteinnahmen, Unterhalt, Rückzahlung aus der Arbeitnehmerveranlagung.</li>
+</ul>
+<p>Wichtig: Rechnet im Monatsplan nur mit den <b>12 laufenden Bezügen</b>. Die Sonderzahlungen sind euer stärkster Hebel – in Modul 3 entscheidet ihr, ob sie die Jahreskosten finanzieren oder direkt in die Spartöpfe gehen. Wer sie in den Alltag mischt, merkt nie, wo sie geblieben sind.</p>
+<div class="box at"><b>Österreich: Familienbeihilfe 2026 und 2027</b>Pro Kind und Monat 138,40 € ab Geburt, 148 € ab 3, 171,80 € ab 10 und 200,40 € ab 19 Jahren. Bei drei Kindern kommen je Kind 21,10 € Geschwisterstaffelung dazu, außerdem 70,90 € Kinderabsetzbetrag pro Kind. Die Beträge bleiben bis mindestens 2027 auf dem Stand von 2025. Für ein Kind mit erheblicher Behinderung gibt es zusätzlich 189,20 € pro Monat (erhöhte Familienbeihilfe). Der Mehrkindzuschlag (24,40 € für das dritte Kind) muss jährlich beantragt werden und gibt es nur bis 55.000 € zu versteuerndem Familieneinkommen im Vorjahr. Der Rechner unten rechnet das aus dem Alter eurer Kinder aus.</div>`},
+{t:'Die vier Arten von Geld und eure Startzahl',h:`
+<p>Jede Ausgabe einer Familie gehört in genau eine von vier Kategorien. Diese Einteilung ist das Gerüst für alle weiteren Module:</p>
+<ol>
+<li><b>Monatsfixkosten</b> – jeden Monat gleich, vertraglich gebunden (Kreditrate, Strom-Teilbetrag, Handy). → Modul 2</li>
+<li><b>Jahresfixkosten</b> – bekannt, aber unregelmäßig (Versicherung jährlich, Pickerl, Weihnachten). → Modul 3</li>
+<li><b>Variable Ausgaben</b> – schwankend, aber steuerbar (Lebensmittel, Tanken, Freizeit). → Modul 4</li>
+<li><b>Sparen</b> – Notgroschen, Urlaub, nächstes Auto, Kinder. → Modul 5</li>
+</ol>
+<p>Und jetzt die ehrliche Startzahl: Schaut auf euren gesamten Kontostand (alle Konten, Sparbücher, minus Überziehung) vor genau einem Jahr und heute. Die Differenz ist das, was ihr im letzten Jahr <i>tatsächlich</i> gespart habt – inklusive aller Sonderzahlungen. Für viele Paare ist das ein unangenehmer Moment. Er ist trotzdem wichtig, weil ihr am Ende des Kurses genau diese Zahl schlagen wollt.</p>
+<div class="box"><b>Für euer erstes Geldgespräch (30 Minuten)</b>Jede/r beantwortet für sich: Was hat Geld in meiner Familie früher bedeutet? Wofür gebe ich gerne Geld aus, ohne nachzudenken? Was macht mir finanziell Sorgen? Danach tauscht ihr euch aus – ohne zu bewerten.</div>`}],
+tasks:['Kontoauszüge der letzten 3 Monate aus dem Online-Banking exportieren (alle Konten)','Einnahmen im Rechner eintragen, inkl. 13./14. Gehalt','Kontostand vor 12 Monaten und heute vergleichen: das ist eure Startzahl','Erstes Geldgespräch: die drei Fragen beantworten']},
+
+{id:'fixkosten',nr:'Modul 2',title:'Monatsfixkosten',lead:'Alle laufenden Verträge auf einen Blick – und wie ihr sie ohne Verzicht senkt.',tool:'fix',
+lessons:[
+{t:'Was als Fixkosten zählt',h:`
+<p>Fixkosten sind alle Beträge, die jeden Monat in ungefähr gleicher Höhe abgebucht werden und an einen Vertrag gebunden sind. Sie sind die Basis eures Systems, weil sie später automatisch von einem eigenen Konto laufen.</p>
+<p>Geht dafür eure Kontoauszüge Zeile für Zeile durch und markiert jede wiederkehrende Abbuchung. Typisch für eine österreichische Familie:</p>
+<ul>
+<li>Wohnen: Miete oder Kreditrate, Betriebskosten (bei Miete), Rücklage für die Eigentümergemeinschaft</li>
+<li>Energie: Strom- und Gas-Teilbeträge, Fernwärme</li>
+<li>ORF-Beitrag: in Kärnten 19,90 € im Monat (15,30 € Bundesbeitrag plus 4,60 € Landesabgabe)</li>
+<li>Kommunikation: Internet, Handyverträge, Streaming</li>
+<li>Versicherungen mit monatlicher Zahlung: Kfz (inkl. motorbezogener Versicherungssteuer), Unfall, Ablebens-, Rechtsschutz</li>
+<li>Kinder: Nachmittagsbetreuung, Hort, Musikschule, Vereine</li>
+<li>Kredite und Leasing, Kontoführung, Mitgliedschaften</li>
+</ul>
+<p>Nicht hierher gehören: Lebensmittel (variabel, Modul 4) und Sparverträge wie Bausparer (Sparen, Modul 5). Kreditraten schon – sie sind fix, egal wie ihr sie nennt.</p>`},
+{t:'Senken ohne Verzicht: der Vertrags-Check',h:`
+<p>Fixkosten haben einen großen Vorteil: Jede Senkung wirkt jeden Monat, ohne dass ihr irgendetwas im Alltag ändern müsst. Ein Nachmittag Arbeit spart oft mehrere hundert Euro im Jahr. Geht die Liste mit diesen Fragen durch:</p>
+<ol>
+<li><b>Brauchen wir das noch?</b> Abos, Apps, Zeitschriften, Fitnessstudio, das alte Handy-Zusatzpaket.</li>
+<li><b>Gibt es das günstiger?</b> Handy- und Internettarife sind nach zwei Jahren meist deutlich teurer als Neukundentarife. Strom und Gas vergleicht ihr mit dem Tarifkalkulator der E-Control.</li>
+<li><b>Sind wir doppelt versichert?</b> Haftpflicht steckt oft schon in der Haushaltsversicherung, Reisestornoschutz in der Kreditkarte.</li>
+<li><b>Zahlen wir Aufschlag für Ratenzahlung?</b> Viele Versicherungen verrechnen bei monatlicher Zahlung einen Zuschlag. Jährlich zahlen und über das Jahreskostenkonto ansparen ist oft günstiger.</li>
+<li><b>Was kostet unser Konto?</b> Kontoführung, Kartengebühren, Buchungszeilen.</li>
+</ol>
+<div class="box"><b>Tipp</b>Notiert bei jedem Vertrag die Kündigungsfrist und das nächste mögliche Ende. Viele Verträge verlängern sich still – wer den Termin kennt, kann rechtzeitig wechseln.</div>`},
+{t:'Teilbeträge richtig einstellen',h:`
+<p>Strom, Gas und Fernwärme werden in Teilbeträgen bezahlt und einmal im Jahr abgerechnet. Ist der Teilbetrag zu niedrig, kommt eine Nachzahlung, die das ganze System durcheinanderbringt. Ist er zu hoch, borgt ihr dem Energieversorger zinsfrei Geld.</p>
+<ul>
+<li>Nehmt die letzte Jahresabrechnung, teilt den tatsächlichen Verbrauch in Euro durch 12 und vergleicht mit dem Teilbetrag.</li>
+<li>Bei großen Abweichungen könnt ihr den Teilbetrag beim Versorger anpassen lassen.</li>
+<li>Eine erwartete Nachzahlung tragt ihr zusätzlich als Jahreskosten ein (Modul 3), damit sie euch nicht überrascht.</li>
+</ul>
+<p>Im Rechner unten setzt ihr bei jedem Posten ein Häkchen „prüfen“, wenn ihr dort Sparpotenzial vermutet, und tragt eine geschätzte Ersparnis ein. Das ergibt eure Aufgabenliste für den Vertrags-Check.</p>`}],
+tasks:['Alle wiederkehrenden Abbuchungen aus den Kontoauszügen in den Rechner übertragen','Für jeden Vertrag die Kündigungsfrist notieren','Mindestens drei Verträge vergleichen (Handy, Internet, Strom/Gas)','Teilbeträge Strom/Gas mit der letzten Jahresabrechnung abgleichen']},
+
+{id:'jahreskosten',nr:'Modul 3',title:'Jahresfixkosten',lead:'Die „überraschenden“ Rechnungen, die jedes Jahr kommen – in einem Kalender, der euch nie wieder kalt erwischt.',tool:'year',
+lessons:[
+{t:'Warum manche Monate immer schiefgehen',h:`
+<p>Die meisten Familien kennen das: Zwei, drei Monate laufen gut, dann kommt ein Monat, in dem plötzlich 1.500 € fehlen. Die Versicherung ist fällig, das Auto braucht ein Service, Schulstart steht an. Das Tückische daran: <b>Diese Kosten sind nicht überraschend.</b> Sie kommen jedes Jahr, meist sogar im gleichen Monat. Sie fühlen sich nur so an, weil sie nicht im Monatsplan stehen.</p>
+<p>Sammelt deshalb alles, was seltener als monatlich anfällt. Quellen: Kontoauszüge der letzten 12 Monate, der Kalender, Versicherungspolizzen, Gemeindevorschreibungen. Eine typische Liste für eine Familie in Kärnten:</p>
+<ul>
+<li>Auto: Pickerl (§ 57a), zweimal Reifenwechsel, Service, Vignette, jährliche Kfz-Versicherung, ÖAMTC</li>
+<li>Haus und Wohnung: Haushalts- oder Eigenheimversicherung, Gemeindeabgaben für Wasser, Kanal, Müll (oft vierteljährlich), Grundsteuer, Rauchfangkehrer, Heizöl oder Pellets</li>
+<li>Kinder: Schulstart im September, Schulskikurs, Projekt- und Sportwochen, Kindergeburtstage, Sommerbetreuung</li>
+<li>Feste: Weihnachten, Geburtstage, Hochzeiten, Firmungen und Taufen im Freundeskreis</li>
+<li>Gesundheit: Selbstbehalte für Zahnarzt, Brillen, Kieferregulierung</li>
+</ul>`},
+{t:'Jahreskostenkalender und Rücklagekonto',h:`
+<p>Das Prinzip ist einfach: Ihr zählt alle Jahreskosten zusammen, teilt durch 12 und überweist diesen Betrag jeden Monat per Dauerauftrag auf ein eigenes <b>Jahreskostenkonto</b>. Kommt eine Rechnung, wird sie von dort bezahlt. Der Alltag merkt nichts davon.</p>
+<p>Ein Haken: Wenn viele Rechnungen am Jahresanfang fällig sind (Versicherungen im Jänner, Vignette, Skikurs im Februar), ist das Konto in den ersten Monaten noch nicht voll genug. Deshalb braucht ihr einmalig ein <b>Startpolster</b>. Der Rechner simuliert euer Jahr Monat für Monat und zeigt euch, wie groß dieser Polster sein muss, damit das Konto nie ins Minus rutscht.</p>
+<div class="box at"><b>Euer Hebel in Österreich: 13. und 14. Gehalt</b>Urlaubs- und Weihnachtsgeld sind wie gemacht für Jahreskosten. Zwei Varianten: (a) Die Sonderzahlungen füllen das Jahreskostenkonto, dann sinkt die monatliche Rücklage deutlich. (b) Die Rücklage läuft monatlich und die Sonderzahlungen gehen komplett in die Spartöpfe. Variante (b) baut schneller Vermögen auf, Variante (a) entlastet den Monat. Probiert beide im Rechner aus.</div>`},
+{t:'Pflege: einmal im Jahr aktualisieren',h:`
+<p>Der Kalender ist kein einmaliges Projekt. Plant einmal im Jahr, am besten im Dezember, eine Stunde dafür ein:</p>
+<ul>
+<li>Tatsächliche Beträge des vergangenen Jahres mit dem Plan vergleichen und anpassen (Preise steigen).</li>
+<li>Neue Posten ergänzen: Kind kommt in die Schule, Führerschein, neue Versicherung.</li>
+<li>Rund 10 % Puffer einplanen. Es kommt immer etwas dazu, das niemand auf der Liste hatte.</li>
+<li>Überschuss am Jahresende: Was auf dem Jahreskostenkonto mehr als das Startpolster übrig ist, darf in einen Spartopf wandern.</li>
+</ul>
+<p>Im Rechner könnt ihr bei Posten ohne festen Monat (Geburtstage, Arztkosten) „verteilt“ wählen. Sie werden dann gleichmäßig auf das Jahr aufgeteilt.</p>`}],
+tasks:['Alle Jahreskosten der letzten 12 Monate sammeln','Jeden Posten mit Fälligkeitsmonat in den Kalender eintragen','Entscheiden: Sonderzahlungen für Jahreskosten oder für Spartöpfe?','Startpolster aus dem Rechner notieren']},
+
+{id:'budget',nr:'Modul 4',title:'Ausgabenbudget',lead:'Für alles Variable ein Budget, das zu eurem echten Leben passt – und ein persönliches Spielgeld für jede/n.',tool:'budget',
+lessons:[
+{t:'Wo das Geld wirklich verschwindet',h:`
+<p>Nach Fix- und Jahreskosten bleibt der Teil, der jeden Monat anders aussieht: Lebensmittel, Drogerie, Tanken, Kleidung, Freizeit, Essen gehen, Kleinkram für die Kinder. Hier entscheidet sich, ob das System funktioniert, denn diese Ausgaben passieren täglich und meistens nebenbei.</p>
+<p>Der häufigste Fehler beim Budgetieren: Wunschwerte statt Ist-Werte. Wer bisher 1.200 € für Lebensmittel ausgegeben hat und plötzlich 800 € plant, hält das zwei Wochen durch. Darum:</p>
+<ol>
+<li>Nehmt die Kontoauszüge der letzten drei Monate und ordnet jede variable Ausgabe einer Kategorie zu.</li>
+<li>Bildet pro Kategorie den Monatsdurchschnitt. Das ist euer <b>Startbudget</b>.</li>
+<li>Erst nach zwei, drei Monaten mit echten Zahlen senkt ihr gezielt dort, wo es euch nicht wehtut.</li>
+</ol>
+<p>Weniger Kategorien sind besser. Acht bis zehn reichen, sonst verbringt ihr mehr Zeit mit dem Zuordnen als mit dem Leben.</p>`},
+{t:'Die Wochenbudget-Methode',h:`
+<p>Ein Monatsbudget ist schwer zu überblicken: In der ersten Woche fühlt sich alles nach viel an, in der letzten wird es eng. Einfacher ist ein <b>Wochenbudget</b>:</p>
+<ul>
+<li>Das Alltagsbudget (Lebensmittel, Drogerie, Kleinkram) teilt ihr durch 4,33. Das ist der Betrag pro Woche.</li>
+<li>Jeden Montag (oder per Dauerauftrag zum Monatsanfang) liegt dieses Geld auf dem <b>Alltagskonto</b>. Bezahlt wird im Alltag nur mit der Karte dieses Kontos.</li>
+<li>Was am Sonntag übrig ist, bleibt am Konto und gleicht teure Wochen aus. Am Monatsende geht ein Rest in einen Spartopf – oder in etwas Schönes.</li>
+</ul>
+<p>Der Kontostand des Alltagskontos ist damit eure einzige Zahl, auf die ihr im Alltag schauen müsst. Kein Haushaltsbuch zum Mitschreiben, keine App zum Kategorisieren.</p>`},
+{t:'Persönliches Spielgeld – ohne Rechtfertigung',h:`
+<p>Ein Budget, das niemandem Freiheit lässt, scheitert. Jede/r Erwachsene bekommt deshalb einen fixen Betrag pro Monat aufs eigene Konto, über den nicht diskutiert wird: Hobby, Kleidung für sich, Kaffee mit Freunden, Geschenke für den Partner. Was davon nicht ausgegeben wird, darf gespart werden – für sich.</p>
+<p>Das löst einen großen Teil der Geldkonflikte in Beziehungen: Niemand muss sich mehr für Kleinigkeiten rechtfertigen, und niemand muss den anderen kontrollieren. Die Beträge sind gleich hoch, unabhängig davon, wer mehr verdient – mehr dazu in Modul 6.</p>
+<p>Für die Kinder gilt dasselbe Prinzip in klein: Ein regelmäßiges Taschengeld, das altersgerecht wächst, ist die beste Finanzbildung. Was gekauft wird, entscheiden sie selbst, auch wenn es ein Fehlkauf ist.</p>
+<div class="box"><b>Im Rechner</b>Tragt in „Plan“ euer Budget ein und am Monatsende in „Ist“ die tatsächlichen Ausgaben. Die Balken zeigen sofort, wo ihr drüber seid.</div>`}],
+tasks:['Variable Ausgaben der letzten 3 Monate kategorisieren','Startbudget aus den Durchschnitten eintragen','Höhe des persönlichen Spielgeldes gemeinsam festlegen','Eine Testwoche mit Wochenbudget machen']},
+
+{id:'spartoepfe',nr:'Modul 5',title:'Spartöpfe',lead:'Für jedes Ziel ein eigener Topf – zuerst der Notgroschen, dann alles, worauf ihr euch freut.',tool:'pots',
+lessons:[
+{t:'Zuerst der Notgroschen',h:`
+<p>Der Notgroschen ist kein Sparziel, sondern eine Versicherung: Er sorgt dafür, dass eine kaputte Waschmaschine, eine Kündigung oder eine lange Krankheit nicht sofort zu Schulden führen. Solange er nicht steht, ist jedes andere Sparziel zweitrangig.</p>
+<ul>
+<li><b>Höhe:</b> drei bis sechs Monatsausgaben (Fixkosten plus variables Budget). Für Familien mit Kindern, mit Kredit oder wenn ein Einkommen den Großteil trägt, eher sechs.</li>
+<li><b>Ort:</b> ein Tagesgeldkonto, täglich verfügbar, getrennt vom Girokonto – sichtbar genug, um zu beruhigen, weit genug weg, um nicht verbraucht zu werden.</li>
+<li><b>Sicherheit:</b> Spareinlagen sind in Österreich bis 100.000 € pro Person und Bank durch die Einlagensicherung geschützt.</li>
+</ul>
+<p>Der Rechner unten setzt das Ziel für den Notgroschen automatisch aus euren Zahlen aus Modul 2 und 4.</p>`},
+{t:'Zweckgebundene Töpfe statt eines großen Sparbuchs',h:`
+<p>Ein einziges Sparkonto hat ein Problem: Man weiß nie, wie viel davon „frei“ ist. Also wird für den Urlaub angespart, dann aber das Auto repariert, und der Urlaub wird auf Kreditkarte bezahlt. Mit getrennten Töpfen weiß jeder Euro, wofür er da ist.</p>
+<p>Typische Töpfe für eine Familie:</p>
+<ul>
+<li><b>Urlaub</b> – der Sommerurlaub wird nicht mehr aus dem laufenden Monat bezahlt.</li>
+<li><b>Nächstes Auto</b> – Kaufpreis des nächsten Autos geteilt durch die Jahre, die das aktuelle noch hält. So wird der Autokauf zur Barzahlung statt zum Kredit.</li>
+<li><b>Haus und Reparaturen</b> – Geräte, Renovierung, Garten.</li>
+<li><b>Kinder</b> – Führerschein, Ausbildung, Auslandsjahr, erste Wohnung.</li>
+<li><b>Langfristiges Vermögen</b> – erst wenn Notgroschen und kurzfristige Töpfe laufen.</li>
+</ul>
+<p>Die Formel für jeden Topf: <b>(Ziel − schon angespart) ÷ Monate bis zum Termin = Monatsrate.</b> Ist die Summe aller Raten höher als euer Überschuss, verschiebt ihr Termine oder senkt Ziele – nicht umgekehrt.</p>`},
+{t:'Umsetzen: Unterkonten und die Reihenfolge',h:`
+<p>Viele Banken bieten kostenlose Unterkonten oder Sparziele innerhalb eines Kontos. Damit lassen sich die Töpfe genau abbilden. Alternativ genügt ein Tagesgeldkonto und diese Seite als Übersicht, wie viel davon welchem Topf gehört.</p>
+<p>Die Reihenfolge, wenn das Geld noch nicht für alles reicht:</p>
+<ol>
+<li>Teure Schulden (Überziehung, Konsumkredite) abbauen – Bonusmodul Schuldenabbau.</li>
+<li>Notgroschen auf mindestens drei Monatsausgaben bringen.</li>
+<li>Kurzfristige Töpfe mit festem Termin (Urlaub, Auto).</li>
+<li>Notgroschen auf sechs Monate aufstocken, langfristige Töpfe.</li>
+</ol>
+<div class="box"><b>Hinweis</b>Wie ihr langfristiges Vermögen anlegt (z. B. ETF-Sparplan, Bausparen, Pensionsvorsorge), ist eine eigene Entscheidung, die von Zeithorizont und Risikobereitschaft abhängt. Dieser Kurs schafft die Struktur dafür, er ist keine Anlageberatung.</div>`}],
+tasks:['Notgroschen-Ziel festlegen und Tagesgeldkonto auswählen','Drei bis fünf Spartöpfe mit Ziel und Termin anlegen','Monatsraten mit dem verfügbaren Überschuss abgleichen','Reihenfolge der Töpfe gemeinsam beschließen']},
+
+{id:'partnerschaft',nr:'Modul 6',title:'Partnerschaft',lead:'Wie ihr als Paar über Geld redet, Kosten fair aufteilt und Österreichs Familienbonus richtig nutzt.',tool:'split',
+lessons:[
+{t:'Zwei Geldgeschichten in einem Haushalt',h:`
+<p>Selten haben zwei Menschen den gleichen Zugang zu Geld. Oft ist eine/r eher Sicherheitsmensch („Was, wenn etwas passiert?“), die/der andere eher Genussmensch („Wir leben jetzt.“). Beides hat seine Berechtigung, und gemeinsam ergeben sie oft eine gute Balance – wenn darüber gesprochen wird.</p>
+<p>Ein paar Regeln für Geldgespräche, die funktionieren:</p>
+<ul>
+<li><b>Nicht zwischen Tür und Angel.</b> Geld wird zu einem festen Termin besprochen (Money Date, Bonusmodul 3), nicht nach dem Blick auf die Kreditkartenabrechnung.</li>
+<li><b>Zahlen statt Vorwürfe.</b> „Wir haben im März 300 € mehr für Essen gehen ausgegeben als geplant“ statt „Du gibst immer zu viel aus“.</li>
+<li><b>Volle Transparenz bei gemeinsamen Zielen,</b> volle Freiheit beim persönlichen Spielgeld.</li>
+<li><b>Entscheidungen über einem festgelegten Betrag</b> (z. B. 300 €) werden gemeinsam getroffen.</li>
+</ul>`},
+{t:'Drei Modelle, um Kosten aufzuteilen',h:`
+<p>Wer zahlt was? Diese Frage sorgt in vielen Beziehungen für unausgesprochenen Ärger. Es gibt drei gängige Modelle:</p>
+<ol>
+<li><b>50 : 50</b> – jede/r zahlt die Hälfte der gemeinsamen Kosten. Fühlt sich fair an, ist es aber nur bei ähnlichem Einkommen. Sonst bleibt der Person mit weniger Gehalt kaum etwas übrig.</li>
+<li><b>Anteilig nach Einkommen</b> – wer 65 % des Haushaltseinkommens verdient, trägt 65 % der Kosten. Beiden bleibt prozentuell gleich viel.</li>
+<li><b>Ein gemeinsamer Topf</b> – alles Einkommen fließt zusammen, jede/r bekommt das gleiche persönliche Spielgeld. Am einfachsten und bei Familien mit Teilzeit wegen Kinderbetreuung oft am gerechtesten.</li>
+</ol>
+<p>Bedenkt bei der Entscheidung: Wer wegen der Kinder Teilzeit arbeitet, verdient nicht nur jetzt weniger, sondern bekommt später auch eine niedrigere Pension. Viele Paare gleichen das aus, indem sie für diese Person zusätzlich vorsorgen. In Österreich gibt es dafür auch das freiwillige Pensionssplitting – Details bei der Pensionsversicherungsanstalt.</p>
+<p>Der Rechner unten vergleicht alle drei Modelle mit euren Zahlen.</p>`},
+{t:'Familienbonus Plus: neue Aufteilung ab 2027',h:`
+<p>Der Familienbonus Plus senkt die Lohnsteuer um bis zu 2.000,16 € pro Kind und Jahr bis zum 18. Geburtstag und um bis zu 700,08 € danach, solange Familienbeihilfe bezogen wird. Er kann die Steuer aber nur bis auf null senken. Wer wenig Steuer zahlt, verschenkt also einen Teil davon.</p>
+<div class="box at"><b>Neu ab 1. Jänner 2027</b>Für Kinder ab vier Jahren können Eltern den Familienbonus nicht mehr zur Gänze einem Elternteil zuordnen. Erlaubt sind dann nur 50 : 50 oder 75 : 25. Eine Ausnahme gilt, solange ein Kind unter vier Jahren im Haushalt lebt oder erhöhte Familienbeihilfe bezogen wird. Wenn ihr ihn bisher komplett bei einer Person hattet: Prüft die Aufteilung und gebt das neue Formular E 33 beim Arbeitgeber ab, damit der Bonus ab Jänner ohne Lücke weiterläuft.</div>
+<p>Für euer System bedeutet das: Die Nettogehälter beider Partner verschieben sich ab 2027 eventuell ein wenig. Tragt die neuen Nettobeträge im Jänner in Modul 1 ein – der Rest des Systems rechnet automatisch nach.</p>`}],
+tasks:['Geldgespräch: Sicherheits- oder Genussmensch? Beide beschreiben sich','Aufteilungsmodell gemeinsam auswählen','Betragsgrenze für gemeinsame Entscheidungen festlegen','Familienbonus-Aufteilung für 2027 prüfen, ggf. Formular E 33 abgeben']},
+
+{id:'konten',nr:'Modul 7',title:'Kontensystem',lead:'Ein Konto pro Aufgabe, Daueraufträge am Tag nach dem Gehalt – und das System läuft von allein.',tool:'acct',
+lessons:[
+{t:'Die Architektur: ein Konto pro Aufgabe',h:`
+<p>Alles, was ihr in den Modulen 1 bis 6 erarbeitet habt, wird jetzt in Konten gegossen. Der Grund: Ein Kontostand lügt nicht. Wenn auf dem Alltagskonto 180 € liegen, wisst ihr ohne Rechnen, was diese Woche noch geht. Und Geld, das schon auf dem Jahreskostenkonto liegt, wird nicht mehr versehentlich im Supermarkt ausgegeben.</p>
+<ul>
+<li><b>Eingangskonto</b> – hier kommen Gehälter und Familienbeihilfe an. Von hier wird verteilt, ausgegeben wird nichts.</li>
+<li><b>Fixkostenkonto</b> – alle Lastschriften aus Modul 2.</li>
+<li><b>Jahreskostenkonto</b> – die monatliche Rücklage aus Modul 3, Rechnungen werden von hier bezahlt.</li>
+<li><b>Alltagskonto</b> – das variable Budget aus Modul 4, mit der Karte für den Alltag.</li>
+<li><b>Persönliche Konten</b> – das Spielgeld jedes Partners.</li>
+<li><b>Spar- bzw. Tagesgeldkonto</b> – mit Unterkonten für die Spartöpfe aus Modul 5.</li>
+</ul>
+<p>Das klingt nach vielen Konten, ist aber schnell eingerichtet. Mehrere Konten gehen oft bei einer Bank als Unterkonten. Fixkosten- und Eingangskonto können ein und dasselbe Konto sein, wenn ihr das möchtet.</p>`},
+{t:'Einrichten: Schritt für Schritt',h:`
+<ol>
+<li><b>Konten auswählen.</b> Vergleicht Kontoführungsgebühren. Ein Konto pro Aufgabe darf nicht 10 € im Monat extra kosten.</li>
+<li><b>Fixkostenkonto mit einem Monat Puffer starten.</b> Überweist einmalig die Summe einer Monatsrate, damit Lastschriften nie ins Minus laufen, egal ob das Gehalt einen Tag später kommt.</li>
+<li><b>Lastschriften umstellen.</b> Jedem Vertragspartner die neue IBAN für das SEPA-Lastschriftmandat geben. Das dauert erfahrungsgemäß einen bis zwei Monate, bis alles umgezogen ist. Führt eine Liste.</li>
+<li><b>Jahreskostenkonto mit dem Startpolster aus Modul 3 befüllen.</b></li>
+<li><b>Daueraufträge anlegen</b> – alle am Tag nach dem Gehaltseingang. Der Rechner unten erstellt euch die Liste mit Beträgen.</li>
+</ol>
+<div class="box at"><b>Zeitpunkte in Österreich</b>Gehälter kommen meistens zum Monatsletzten oder Monatsersten. Familienbeihilfe und Kinderabsetzbetrag kommen frühestens am 6. Setzt die Daueraufträge deshalb auf den 2. oder 3. des Monats und rechnet die Familienbeihilfe entweder in einen zweiten Dauerauftrag ab dem 9., oder ihr lasst das Fixkostenkonto mit einem kleinen Vorschuss laufen.</div>`},
+{t:'Testlauf und Feinschliff',h:`
+<p>Im ersten Monat läuft das System noch nicht perfekt – das ist normal. So kommt ihr gut durch:</p>
+<ul>
+<li>Prüft nach jedem Monatsanfang: Sind alle Daueraufträge gelaufen? Sind alle Lastschriften vom richtigen Konto gekommen?</li>
+<li>Wird das Fixkostenkonto knapp, ist entweder ein Vertrag vergessen worden oder ein Teilbetrag gestiegen. Ergänzt ihn in Modul 2.</li>
+<li>Bleibt auf dem Eingangskonto jeden Monat etwas übrig, hat es noch keine Aufgabe: Am Monatsende geht es in einen Spartopf.</li>
+<li>Nach drei Monaten: Budgets in Modul 4 an die echten Werte anpassen.</li>
+</ul>
+<p>Ab dann gilt: Euer Aufwand reduziert sich auf einen kurzen Wochen-Check und ein monatliches Money Date. Das Geld geht dorthin, wo ihr es haben wollt, ohne dass ihr täglich daran denken müsst.</p>`}],
+tasks:['Kontenmodell auswählen und Konten bzw. Unterkonten eröffnen','Fixkostenkonto mit einem Monat Puffer befüllen','Alle Lastschriften auf das Fixkostenkonto umstellen (Liste führen)','Daueraufträge laut Rechner anlegen','Ersten Monat kontrollieren und nachjustieren']},
+
+{id:'ziele',nr:'Bonus 1',title:'Ziele setzen',lead:'Aus „wir sollten mehr sparen“ werden Ziele, die ihr erreicht – und Entscheidungen, mit denen beide leben können.',tool:'goal',
+lessons:[
+{t:'SMART formulierte Geldziele',h:`
+<p>„Mehr sparen“ ist kein Ziel, sondern ein Wunsch. Ein Ziel wird erst dann wirksam, wenn klar ist, was bis wann erreicht sein soll. Die SMART-Methode hilft dabei:</p>
+<ul>
+<li><b>S</b>pezifisch: Was genau? „Notgroschen auf dem Tagesgeldkonto“ statt „Rücklagen“.</li>
+<li><b>M</b>essbar: Wie viel? „18.000 €“.</li>
+<li><b>A</b>ttraktiv: Warum ist uns das wichtig? „Damit eine Kündigung uns nicht in Panik versetzt.“</li>
+<li><b>R</b>ealistisch: Passt die Monatsrate in unser System?</li>
+<li><b>T</b>erminiert: Bis wann? „Bis 31. Dezember 2027.“</li>
+</ul>
+<p>Das „Warum“ wird oft weggelassen und ist doch das Wichtigste. In Monaten, in denen es eng wird, ist es das, was euch dranbleiben lässt. Schreibt es so konkret wie möglich auf, gerne mit einem Bild im Kopf.</p>`},
+{t:'Gemeinsam entscheiden mit dem Harvard-Konzept',h:`
+<p>Bei Paaren scheitern Ziele selten an der Rechnung, sondern daran, dass sich eine/r übergangen fühlt. Das Harvard-Konzept aus der Verhandlungsforschung bietet vier einfache Prinzipien, die auch am Küchentisch funktionieren:</p>
+<ol>
+<li><b>Menschen und Probleme trennen.</b> Nicht „du willst immer“, sondern „wir haben 400 € im Monat und drei Wünsche“.</li>
+<li><b>Interessen statt Positionen.</b> Hinter „Ich will ein neues Auto“ steckt vielleicht „Ich will mich mit den Kindern auf langen Fahrten sicher fühlen“. Hinter „Wir brauchen kein neues Auto“ vielleicht „Ich habe Angst vor einem Kredit“. Beides lässt sich vereinbaren.</li>
+<li><b>Mehrere Optionen entwickeln,</b> bevor entschieden wird: gebraucht statt neu, ein Jahr länger ansparen, kleinerer Urlaub dafür.</li>
+<li><b>Objektive Kriterien:</b> Zahlen aus diesem Kurs, Testberichte, Kosten pro Jahr – statt Bauchgefühl gegen Bauchgefühl.</li>
+</ol>`},
+{t:'Wenige Ziele, klare Reihenfolge',h:`
+<p>Wer zehn Ziele gleichzeitig verfolgt, erreicht keines richtig. Beschränkt euch auf <b>höchstens drei aktive Geldziele</b>: eines für Sicherheit (Notgroschen, Schulden), eines für Freude (Urlaub, Anschaffung) und eines für die Zukunft (Kinder, Vermögen).</p>
+<p>Schreibt die Ziele dort auf, wo ihr sie seht. Und feiert, wenn eines erreicht ist – bewusst, mit einem kleinen Betrag aus dem Topf. Das gehört zum System dazu.</p>`}],
+tasks:['Drei Ziele mit dem Zielformulierer aufschreiben','Bei einer offenen Geldentscheidung die vier Harvard-Prinzipien anwenden','Ziele sichtbar aufhängen']},
+
+{id:'schulden',nr:'Bonus 2',title:'Schuldenabbau',lead:'Teure Schulden mit System loswerden – Schneeball oder Lawine, mit eurem Tilgungsplan.',tool:'debt',
+lessons:[
+{t:'Welche Schulden zuerst weg müssen',h:`
+<p>Nicht alle Schulden sind gleich. Ein Wohnkredit mit vergleichsweise niedrigem Zinssatz, der ein Haus finanziert, ist etwas anderes als ein ausgeschöpfter Überziehungsrahmen. Für den Schuldenabbau zählen vor allem:</p>
+<ul>
+<li><b>Kontoüberziehung</b> – meist der teuerste Kredit überhaupt, und er fühlt sich nicht einmal wie einer an.</li>
+<li><b>Kreditkarten mit Teilzahlung</b> – hohe Zinsen auf den Restbetrag.</li>
+<li><b>Konsumkredite und Ratenkäufe</b> – Auto, Küche, Elektronik. Auch „0 % Finanzierung“ bindet eine Rate, die im System fehlt.</li>
+</ul>
+<p>Der Wohnkredit bleibt in diesem Modul außen vor. Ob eine Sondertilgung sinnvoll ist, hängt vom Zinssatz, von der Fixzinsbindung und von euren anderen Zielen ab und ist eine eigene Rechnung.</p>
+<div class="box"><b>Wichtig</b>Wenn Raten nicht mehr bezahlt werden können, helfen die staatlich anerkannten Schuldenberatungen in Österreich kostenlos und vertraulich. Je früher, desto mehr Möglichkeiten gibt es.</div>`},
+{t:'Schneeball oder Lawine',h:`
+<p>Beide Methoden folgen dem gleichen Grundprinzip: Auf alle Schulden wird die Mindestrate gezahlt, und ein fixer <b>Zusatzbetrag</b> geht jeden Monat auf <i>eine</i> Schuld. Ist sie getilgt, wandert ihre frei gewordene Rate samt Zusatzbetrag zur nächsten. So wird die Tilgung immer schneller.</p>
+<ul>
+<li><b>Schneeball:</b> Die kleinste Schuld zuerst. Ihr erlebt schnell den ersten Erfolg, das motiviert.</li>
+<li><b>Lawine:</b> Die Schuld mit dem höchsten Zinssatz zuerst. Mathematisch am günstigsten, weil ihr insgesamt am wenigsten Zinsen zahlt.</li>
+</ul>
+<p>Welche besser ist, hängt von euch ab. Der Unterschied ist oft kleiner, als man denkt. Der Rechner zeigt euch für eure Schulden beide Varianten mit Dauer und Zinskosten.</p>`},
+{t:'Euer Tilgungsplan im System',h:`
+<p>Damit der Abbau automatisch läuft:</p>
+<ol>
+<li>Alle Raten stehen als Fixkosten in Modul 2.</li>
+<li>Den Zusatzbetrag legt ihr als eigenen „Spartopf“ an, der per Dauerauftrag an die aktuelle Zielschuld geht.</li>
+<li>Ist eine Schuld getilgt, ändert ihr nur den Empfänger des Dauerauftrags und erhöht den Betrag um die frei gewordene Rate.</li>
+<li>Den Überziehungsrahmen reduziert ihr Schritt für Schritt bei der Bank, damit er nicht wieder ausgeschöpft wird.</li>
+</ol>
+<p>Sobald alle Konsumschulden weg sind, geht der gesamte Betrag direkt in den Notgroschen. Ihr seid ihn ja schon gewohnt, ohne dass er im Alltag fehlt.</p>`}],
+tasks:['Alle Schulden mit Restbetrag, Zinssatz und Rate eintragen','Methode wählen: Schneeball oder Lawine','Dauerauftrag für den Zusatzbetrag anlegen','Überziehungsrahmen bei der Bank reduzieren']},
+
+{id:'routinen',nr:'Bonus 3',title:'Finanzroutinen',lead:'Sieben Routinen, die euer System am Laufen halten – vom 10-Minuten-Check bis zum jährlichen Steuerausgleich.',tool:'rout',
+lessons:[
+{t:'Warum Systeme Pflege brauchen',h:`
+<p>Das beste Kontensystem verliert in einem Jahr seinen Wert, wenn niemand hinschaut. Preise steigen, Kinder werden älter, Verträge laufen aus. Routinen verhindern das, und zwar mit erstaunlich wenig Aufwand: Im Schnitt sind es weniger als zwei Stunden im Monat.</p>
+<p>Die sieben Routinen dieses Kurses:</p>
+<ol>
+<li><b>Wochen-Check (10 Minuten):</b> Kontostand Alltagskonto, offene Rechnungen, nächste Woche.</li>
+<li><b>Money Date (monatlich, 45 Minuten):</b> das zentrale Paar-Gespräch, siehe nächste Lektion.</li>
+<li><b>Monatsabschluss:</b> Reste vom Alltags- und Eingangskonto in die Spartöpfe verteilen.</li>
+<li><b>Quartals-Review:</b> Budgets mit Ist-Werten vergleichen, Jahreskosten prüfen.</li>
+<li><b>Vertrags-Check (jährlich):</b> Strom, Gas, Handy, Internet, Versicherungen vergleichen.</li>
+<li><b>Arbeitnehmerveranlagung (jährlich):</b> Steuerausgleich machen – in Österreich bis zu fünf Jahre rückwirkend möglich. Kinderbetreuungskosten, Familienbonus-Aufteilung, Pendlerpauschale prüfen.</li>
+<li><b>Jahresplanung (Dezember):</b> Jahreskostenkalender aktualisieren, Ziele fürs neue Jahr, Sonderzahlungen verplanen.</li>
+</ol>`},
+{t:'Das Money Date',h:`
+<p>Das Money Date ist ein fixer Termin pro Monat, nur für euch zwei und euer Geld. Am besten immer am gleichen Tag, gerne mit Kaffee, Wein oder auswärts – es soll sich nicht wie Buchhaltung anfühlen.</p>
+<p>Ablauf (ca. 45 Minuten):</p>
+<ol>
+<li><b>Was lief gut?</b> Mit einem Erfolg beginnen, auch wenn er klein ist.</li>
+<li><b>Zahlen:</b> Kontostände aller Konten, Budget Plan gegen Ist, Stand der Spartöpfe.</li>
+<li><b>Was kommt?</b> Jahreskosten und größere Ausgaben der nächsten zwei Monate, Geburtstage, Termine.</li>
+<li><b>Entscheidungen:</b> Anpassungen am Budget, Verteilung von Überschüssen, anstehende Anschaffungen.</li>
+<li><b>Wünsche:</b> Jede/r darf einen Wunsch nennen, der gemeinsam besprochen wird.</li>
+</ol>
+<p>Haltet die Entscheidungen kurz fest. Beim nächsten Money Date schaut ihr zuerst, ob sie umgesetzt wurden.</p>`},
+{t:'Routinen verankern',h:`
+<p>Routinen halten, wenn sie an etwas Bestehendes gekoppelt sind: der Wochen-Check an den Sonntagabend, das Money Date an den ersten Freitag des Monats, die Jahresplanung an die Weihnachtsferien.</p>
+<p>Tragt alle Termine als Serientermine in euren gemeinsamen Kalender ein. Im Rechner unten könnt ihr bei jeder Routine markieren, wann ihr sie zuletzt erledigt habt. So seht ihr auf einen Blick, was gerade fällig ist.</p>
+<div class="box"><b>Abschluss des Kurses</b>Vergleicht nach 12 Wochen die Zahlen im Kopfbereich mit eurer Startzahl aus Modul 1. Der Unterschied ist das, was euer System jedes Jahr für euch arbeitet.</div>`}],
+tasks:['Alle sieben Routinen als Serientermine eintragen','Erstes Money Date abhalten','Arbeitnehmerveranlagung für die letzten Jahre prüfen','Startzahl mit dem neuen Sparpotenzial vergleichen']}
+];
+
+const PLAN=[
+['Woche 1','fundament','Einnahmen und Startzahl'],['Woche 2','fixkosten','Fixkosten erfassen und Verträge prüfen'],['Woche 3','jahreskosten','Jahreskosten sammeln'],['Woche 4','jahreskosten','Kalender fertig und Startpolster'],['Woche 5','budget','Startbudget aus Ist-Werten'],['Woche 6','budget','Testwoche mit Wochenbudget'],['Woche 7','spartoepfe','Notgroschen und Töpfe'],['Woche 8','partnerschaft','Aufteilung und Familienbonus'],['Woche 9','konten','Konten eröffnen, Lastschriften umstellen'],['Woche 10','konten','Daueraufträge einrichten'],['Woche 11','schulden','Testlauf und Tilgungsplan'],['Woche 12','routinen','Ziele, Routinen und erstes Money Date']];
+</script>
+<script>
+{
+const VERSION='1.0.1';
+const MONL=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const MON=['Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const SPECIAL=['Fixkosten','Jahreskosten','Sparen & Umbuchung','Einnahme','Ignorieren','Nicht zugeordnet'];
+const def=()=>({v:2,
+meta:{ts:0,saved:0},
+names:{a:'Partner/in 1',b:'Partner/in 2'},
+inc:{n1:3100,n2:1600,oth:0,sz:3900,mkz:false,kids:[4,8,12],dis:[false,false,false]},
+fix:[['Kreditrate Haus',1150],['Strom-Teilbetrag',120],['ORF-Beitrag (Kärnten)',19.9],['Internet',35],['Handys (2 Verträge)',30],['Nachmittagsbetreuung',120],['Kfz-Versicherung',85],['Unfallversicherung Familie',45],['Streaming',25],['Musikschule & Vereine',60],['Kontoführung',8]].map(([n,a])=>({n,a,c:false,s:0})),
+year:[['Haushaltsversicherung',380,0],['ÖAMTC',95,0],['Gemeindeabgaben Q1',210,1],['Schulskikurs',380,1],['Rauchfangkehrer',90,2],['Reifenwechsel Sommer',60,3],['Auto-Service',450,4],['Gemeindeabgaben Q2',210,4],['Pellets',1800,6],['Gemeindeabgaben Q3',210,7],['Schulstart',450,8],['Pickerl',70,9],['Reifenwechsel Winter',60,9],['Gemeindeabgaben Q4',210,10],['Vignette',106,11],['Weihnachten',900,11],['Geburtstage & Feste',400,-1],['Zahnarzt, Brillen',400,-1]].map(([n,a,m])=>({n,a,m})),
+ys:{start:0,useSZ:false},
+bud:[['Lebensmittel',1000,0],['Drogerie',120,0],['Tanken',220,0],['Kleidung Kinder',120,0],['Freizeit & Ausflüge',150,0],['Essen gehen',100,0],['Taschengeld Kinder',45,0],['Sonstiges',80,0]].map(([n,p,i])=>({n,p,i})),
+pers:{a:120,b:120},
+pots:[{n:'Notgroschen',g:0,h:3000,m:48,ng:true},{n:'Sommerurlaub',g:3000,h:600,m:10},{n:'Nächstes Auto',g:15000,h:2000,m:60},{n:'Kinder (Führerschein, Ausbildung)',g:6000,h:0,m:60}],
+ngM:6,
+acc:{day:2,model:'pool',fb:'a',fix:'Gemeinschaftskonto (Sparkasse)',jahr:'Revolut – Pocket Jahreskosten',alltag:'Revolut – Alltag',spar:'Spar-Unterkonten (Sparkasse)',ga:'Girokonto Sparkasse',gb:'Girokonto Sparkasse'},
+goal:{what:'Notgroschen auf dem Sparkonto',amt:18000,have:3000,date:'2029-12-31',why:'Damit uns eine kaputte Heizung oder ein Jobverlust nicht in Panik versetzt',step:'Spar-Unterkonto umbenennen und Dauerauftrag anlegen'},
+debts:[{n:'Kontoüberziehung',b:1200,r:11.5,m:50},{n:'Autokredit',b:6500,r:7.9,m:210},{n:'Ratenkauf Küche',b:1800,r:0,m:75}],
+extra:150,
+rout:{},done:{},tasks:{},
+tx:[],maps:{},accts:['Gemeinschaftskonto','Girokonto 1','Girokonto 2','Revolut'],
+rules:[['billa','Lebensmittel'],['spar ','Lebensmittel'],['eurospar','Lebensmittel'],['interspar','Lebensmittel'],['hofer','Lebensmittel'],['lidl','Lebensmittel'],['penny','Lebensmittel'],['mpreis','Lebensmittel'],['unimarkt','Lebensmittel'],['adeg','Lebensmittel'],['dm drogerie','Drogerie'],['dm-','Drogerie'],['bipa','Drogerie'],['müller','Drogerie'],['omv','Tanken'],['shell','Tanken'],['eni ','Tanken'],['bp ','Tanken'],['avanti','Tanken'],['turmöl','Tanken'],['jet ','Tanken'],['h&m','Kleidung Kinder'],['c&a','Kleidung Kinder'],['kik','Kleidung Kinder'],['deichmann','Kleidung Kinder'],['mcdonald','Essen gehen'],['restaurant','Essen gehen'],['gasthof','Essen gehen'],['pizzeria','Essen gehen'],['therme','Freizeit & Ausflüge'],['kino','Freizeit & Ausflüge'],['bergbahn','Freizeit & Ausflüge'],['pocket','Sparen & Umbuchung'],['top-up','Sparen & Umbuchung'],['aufladung','Sparen & Umbuchung'],['eigenübertrag','Sparen & Umbuchung'],['umbuchung','Sparen & Umbuchung'],['familienbeihilfe','Einnahme']].map(([k,c])=>({k,c}))
+});
+let S,DEV='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{v=String(v).replace(/\s|€/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:0};
+const inN=v=>String(Math.round(v*100)/100).replace('.',',');
+const eur=(v,d)=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-AT',{minimumFractionDigits:d?2:0,maximumFractionDigits:d?2:0})+' €';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const dt=ts=>ts?new Date(ts).toLocaleString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'nie';
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const k=p.split('.');const last=k.pop();const o=k.reduce((o,k)=>o[k],S);o[last]=v};
+
+/* ---------- Speicher: IndexedDB, Fallback localStorage ---------- */
+const DB={db:null,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('geld-mit-system',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{DB.db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})},
+ get(k){return new Promise(res=>{if(!DB.db){try{res(JSON.parse(localStorage.getItem('gms-'+k)))}catch(e){res(undefined)}return}try{const q=DB.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
+ set(k,v){return new Promise(res=>{if(!DB.db){try{localStorage.setItem('gms-'+k,JSON.stringify(v));res(true)}catch(e){res(false)}return}try{const t=DB.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})},
+ del(k){return new Promise(res=>{if(!DB.db){try{localStorage.removeItem('gms-'+k)}catch(e){}res(true);return}try{const t=DB.db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+};
+let wT=0;
+const persist=()=>{clearTimeout(wT);wT=setTimeout(()=>DB.set('state',S),250);status()};
+const touch=()=>{S.meta.ts=Date.now();persist();autoSave()};
+
+/* ---------- Dialoge ---------- */
+let dlgRes=null;
+function ask({title,text='',html='',fields=[],buttons=[{l:'OK',v:true,p:1}]}){
+ return new Promise(res=>{dlgRes=res;
+  $('dl').innerHTML=`<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}${html}${fields.map((f,i)=>`<label style="display:block;font-size:14.5px;color:var(--mut)">${esc(f.l)}<input id="df${i}" type="${f.t||'text'}" autocomplete="${f.ac||'off'}" value="${esc(f.v||'')}"></label>`).join('')}<div class="err" id="dErr"></div><div class="bt">${buttons.map((b,i)=>`<button type="button" class="btn${b.p?' p':''}" data-db="${i}">${esc(b.l)}</button>`).join('')}</div>`;
+  $('ov').classList.add('on');
+  const f=$('df0');if(f)f.focus();
+  $('dl').onclick=e=>{const b=e.target.closest('[data-db]');if(!b)return;const bt=buttons[+b.dataset.db];if(bt.fn){bt.fn(e);return}
+   const vals=fields.map((f,i)=>$('df'+i).value);if(bt.check){const er=bt.check(vals);if(er){$('dErr').textContent=er;return}}close({v:bt.v,vals})};
+  $('dl').onkeydown=e=>{if(e.key==='Enter'&&fields.length){const p=buttons.find(b=>b.p);if(p){const vals=fields.map((f,i)=>$('df'+i).value);if(p.check){const er=p.check(vals);if(er){$('dErr').textContent=er;return}}close({v:p.v,vals})}}if(e.key==='Escape')close({v:null,vals:[]})};
+ })}
+function close(r){$('ov').classList.remove('on');$('dl').innerHTML='';const f=dlgRes;dlgRes=null;if(f)f(r||{v:null,vals:[]})}
+let tT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3500)}
+
+/* ---------- Verschlüsselung ---------- */
+const ITER=600000;
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SESS={key:null,salt:null};
+async function deriveKey(pw,salt,it){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it||ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptState(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},SESS.key,new TextEncoder().encode(JSON.stringify(S))));return JSON.stringify({app:'geld-mit-system',fmt:1,ts:S.meta.ts,dev:DEV,it:ITER,salt:b64(SESS.salt),iv:b64(iv),ct:b64(ct)})}
+async function decryptFile(f,pw){const salt=ub64(f.salt);const key=await deriveKey(pw,salt,f.it);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},key,ub64(f.ct));return{data:JSON.parse(new TextDecoder().decode(pt)),key,salt}}
+async function newKey(){
+ const r=await ask({title:'Passwort für eure Sicherung',text:'Mit diesem Passwort wird die Sicherungsdatei verschlüsselt. Verwendet auf allen Geräten dasselbe Passwort und bewahrt es im Passwortmanager auf – es kann nicht wiederhergestellt werden.',fields:[{l:'Passwort (mind. 10 Zeichen)',t:'password',ac:'new-password'},{l:'Passwort wiederholen',t:'password',ac:'new-password'}],buttons:[{l:'Abbrechen',v:null},{l:'Weiter',v:true,p:1,check:v=>v[0].length<10?'Mindestens 10 Zeichen.':v[0]!==v[1]?'Die Passwörter stimmen nicht überein.':''}]});
+ if(!r.v)return false;toast('Schlüssel wird erzeugt …');SESS.salt=crypto.getRandomValues(new Uint8Array(16));SESS.key=await deriveKey(r.vals[0],SESS.salt);return true}
+async function ensureKey(){if(SESS.key)return true;if(!window.isSecureContext||!crypto.subtle){await ask({title:'Verschlüsselung nicht verfügbar',text:'Die App muss über https:// geöffnet werden, damit der Browser verschlüsseln darf. Siehe Anleitung, Schritt „Hosting“.'});return false}return newKey()}
+
+/* ---------- Sichern / Laden ---------- */
+const FNAME='Geld-mit-System.json';
+const FS={handle:null,ok:false};let aT=0;
+const markSaved=()=>{S.meta.saved=S.meta.ts||Date.now();if(!S.meta.ts)S.meta.ts=S.meta.saved;persist()};
+async function writeFS(){const w=await FS.handle.createWritable();await w.write(await encryptState());await w.close();markSaved()}
+function autoSave(){if(!FS.ok||!SESS.key)return;clearTimeout(aT);aT=setTimeout(()=>writeFS().catch(()=>{FS.ok=false;status();toast('Auto-Sicherung unterbrochen – unter „Sicherung“ neu verbinden.')}),2000)}
+async function doSave(){
+ if(!await ensureKey())return;
+ if(FS.ok){try{await writeFS();toast('In '+FS.handle.name+' gesichert.');return}catch(e){FS.ok=false}}
+ const txt=await encryptState();const file=new File([txt],FNAME,{type:'application/json'});
+ const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+ const url=URL.createObjectURL(file);
+ const r=await ask({title:'Sicherung bereit',text:canShare?'Tippe auf „Teilen“ und wähle „In Dateien sichern“ → iCloud Drive → euren Ordner. Ersetze dort die alte Datei.':'Speichere die Datei in euren iCloud-Drive-Ordner und ersetze die alte.',buttons:[{l:'Abbrechen',v:null},...(canShare?[{l:'Teilen …',p:1,fn:()=>{navigator.share({files:[file],title:'Geld mit System – Sicherung'}).then(()=>{markSaved();close({v:1});toast('Gesichert.')}).catch(e=>{if(e&&e.name!=='AbortError')$('dErr').textContent='Teilen nicht möglich – nutze „Herunterladen“.'})}}]:[]),{l:'Herunterladen',p:canShare?0:1,fn:()=>{const a=document.createElement('a');a.href=url;a.download=FNAME;document.body.appendChild(a);a.click();a.remove();markSaved();close({v:1});toast('Datei heruntergeladen.')}}]});
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function readBackup(txt){
+ let f;try{f=JSON.parse(txt)}catch(e){f=null}
+ if(!f||f.app!=='geld-mit-system'||!f.ct){await ask({title:'Keine gültige Sicherung',text:'Diese Datei ist keine Sicherung von „Geld mit System“.'});return}
+ if(!window.isSecureContext||!crypto.subtle){await ask({title:'Verschlüsselung nicht verfügbar',text:'Die App muss über https:// geöffnet werden.'});return}
+ let out=null;
+ const r=await ask({title:'Sicherung laden',text:`Datei vom ${dt(f.ts)}${f.dev?' ('+f.dev+')':''}.`,fields:[{l:'Passwort',t:'password',ac:'current-password'}],buttons:[{l:'Abbrechen',v:null},{l:'Entschlüsseln',v:true,p:1}]});
+ if(!r.v)return;
+ try{out=await decryptFile(f,r.vals[0])}catch(e){await ask({title:'Entschlüsseln fehlgeschlagen',text:'Falsches Passwort oder beschädigte Datei.'});return readBackup(txt)}
+ const unsaved=S.meta.ts>S.meta.saved;
+ if(S.meta.ts>f.ts&&(unsaved||S.meta.ts>f.ts+1000)){
+  const c=await ask({title:'Achtung: Datei ist älter',text:`Auf diesem Gerät gibt es Änderungen vom ${dt(S.meta.ts)}${unsaved?', die noch nicht gesichert wurden':''}. Die Datei ist vom ${dt(f.ts)}. Wenn du sie lädst, werden die Daten auf diesem Gerät ersetzt.`,buttons:[{l:'Abbrechen',v:null},{l:'Trotzdem laden',v:true,p:1}]});
+  if(!c.v)return}
+ S=migrate(out.data);S.meta.ts=f.ts;S.meta.saved=f.ts;SESS.key=out.key;SESS.salt=out.salt;persist();show();toast('Sicherung geladen.');
+}
+async function connectFS(){
+ try{const h=await window.showSaveFilePicker({suggestedName:FNAME,types:[{description:'Geld mit System',accept:{'application/json':['.json']}}]});
+  const file=await h.getFile();
+  if(file.size>0){const ok=await unlockWith(await file.text());if(!ok)return}else if(!await ensureKey())return;
+  FS.handle=h;FS.ok=true;await DB.set('fsh',h);await writeFS();status();show();toast('Auto-Sicherung aktiv.')}catch(e){if(e&&e.name!=='AbortError')toast('Verbinden nicht möglich.')}}
+async function resumeFS(){
+ try{const h=FS.handle;if((await h.requestPermission({mode:'readwrite'}))!=='granted')return;
+  const file=await h.getFile();if(file.size>0){if(!await unlockWith(await file.text()))return}else if(!await ensureKey())return;
+  FS.ok=true;await writeFS();status();show();toast('Auto-Sicherung läuft wieder.')}catch(e){toast('Datei nicht erreichbar – neu verbinden.')}}
+async function unlockWith(txt){let f;try{f=JSON.parse(txt)}catch(e){return ensureKey()}if(!f.ct)return ensureKey();
+ for(;;){const r=await ask({title:'Passwort der Sicherungsdatei',text:'Gib das Passwort ein, mit dem diese Datei verschlüsselt ist.',fields:[{l:'Passwort',t:'password',ac:'current-password'}],buttons:[{l:'Abbrechen',v:null},{l:'Weiter',v:true,p:1}]});
+  if(!r.v)return false;try{const o=await decryptFile(f,r.vals[0]);SESS.key=o.key;SESS.salt=o.salt;return true}catch(e){toast('Falsches Passwort.')}}}
+function status(){const e=$('sState');if(!e||!S)return;const un=S.meta.ts>S.meta.saved;e.textContent=FS.ok?'Auto-Sicherung aktiv · '+dt(S.meta.saved):un?'Nicht gesicherte Änderungen · letzte Sicherung: '+dt(S.meta.saved):'Gesichert: '+dt(S.meta.saved)}
+
+/* ---------- Familienbeihilfe 2026/2027 ---------- */
+const STAF={2:8.6,3:21.1,4:32.1,5:38.9,6:43.4};
+const fbBase=a=>a<3?138.4:a<10?148:a<19?171.8:200.4;
+const ZUS=189.2;
+function fbCalc(){const k=S.inc.kids,n=k.length;if(!Array.isArray(S.inc.dis))S.inc.dis=k.map(()=>false);const base=k.reduce((s,a)=>s+fbBase(a),0);const zus=k.reduce((s,a,i)=>s+(S.inc.dis[i]?ZUS:0),0);const st=n<2?0:(n>=7?63.1:STAF[n])*n;const kab=70.9*n;const mkz=S.inc.mkz&&n>=3?24.4*(n-2):0;return{base,zus,st,kab,mkz,sum:base+zus+st+kab+mkz}}
+
+function T(){
+ const fb=fbCalc().sum,i=S.inc;
+ const inc=i.n1+i.n2+i.oth+fb;
+ const fix=S.fix.reduce((s,r)=>s+r.a,0);
+ const ysum=S.year.reduce((s,r)=>s+r.a,0);
+ const yNeed=S.ys.useSZ?Math.max(0,ysum-i.sz):ysum;
+ const yMon=Math.ceil(yNeed/12/10)*10;
+ const bud=S.bud.reduce((s,r)=>s+r.p,0),budI=S.bud.reduce((s,r)=>s+r.i,0);
+ const pers=S.pers.a+S.pers.b;
+ const out=fix+yMon+bud+pers;
+ const ngGoal=Math.ceil(S.ngM*(fix+ysum/12+bud+pers)/100)*100;
+ const pots=S.pots.map(p=>{const g=p.ng?ngGoal:p.g;return Math.max(0,(g-p.h)/Math.max(1,p.m))});
+ const pot=pots.reduce((s,v)=>s+v,0);
+ const free=inc-out-pot;
+ return{fb,inc,fix,ysum,yMon,bud,budI,pers,out,ngGoal,pots,pot,free,yearSave:(pot+Math.max(0,free))*12+(S.ys.useSZ?0:i.sz)};
+}
+
+/* ---------- Kopfbereich ---------- */
+function progress(){let all=0,dn=0;MODS.forEach(m=>{m.lessons.forEach((l,i)=>{all++;if(S.done[m.id+i])dn++});m.tasks.forEach((x,i)=>{all++;if(S.tasks[m.id+i])dn++})});return[dn,all]}
+function hero(t){
+ const segs=[['Fixkosten',t.fix,'#8fd3ff'],['Jahreskosten',t.yMon,'#5aa9e6'],['Alltag & Spielgeld',t.bud+t.pers,'#3f86c9'],['Spartöpfe',t.pot,'#ffffff'],['Frei',Math.max(0,t.free),'#ff5c8a']];
+ const tot=Math.max(t.inc,t.out+t.pot)||1;
+ $('river').innerHTML=segs.filter(s=>s[1]>0).map(s=>`<div style="flex:0 0 ${s[1]/tot*100}%;background:${s[2]}" title="${s[0]}: ${eur(s[1])}">${s[1]/tot>.09?`<span>${s[0]}</span><b>${eur(s[1])}</b>`:''}</div>`).join('');
+ $('hInc').textContent=eur(t.inc);$('hOut').textContent=eur(t.out);$('hSav').textContent=eur(t.pot);$('hFree').textContent=eur(t.free);
+ $('hYear').textContent=t.free<0?`Achtung: Es fehlen ${eur(-t.free)} pro Monat. Passt Budget oder Spartöpfe an, bis „Noch ohne Aufgabe“ positiv ist.`:`Sparpotenzial im Jahr: rund ${eur(t.yearSave)} (Spartöpfe und freier Rest × 12${S.ys.useSZ?'':' plus 13./14. Gehalt'}).${S.meta.ts?'':' Startwerte sind Beispielzahlen – überschreibt sie mit euren.'}`;
+ const [dn,all]=progress();const pc=Math.round(dn/all*100);$('pPct').textContent=pc+' %';$('pTxt').textContent=`${dn} von ${all} Lektionen und Aufgaben`;$('pBar').style.width=pc+'%';
+ status();
+}
+
+/* ---------- Werkzeuge ---------- */
+let live=[];
+const o=k=>`<b data-o="${k}"></b>`;
+const out=(k,v)=>document.querySelectorAll(`[data-o="${k}"]`).forEach(e=>e.textContent=v);
+const nIn=(path,lab)=>`<input type="text" inputmode="decimal" class="num" data-p="${path}" value="${esc(inN(get(path)))}" aria-label="${esc(lab)}">`;
+const tIn=(path,lab)=>`<input type="text" data-p="${path}" value="${esc(get(path))}" aria-label="${esc(lab)}">`;
+const add=(l,lab)=>`<button class="btn s" type="button" data-add="${l}">+ ${lab}</button>`;
+const del=(l,i)=>`<button class="x" type="button" data-del="${l}" data-i="${i}" aria-label="Zeile entfernen">×</button>`;
+
+function accPlan(t){
+ const A=S.acc,a=S.inc.n1,b=S.inc.n2;
+ const rem={fix:Math.ceil(t.fix/10)*10,jahr:t.yMon,alltag:t.bud,spar:Math.round(t.pot)};
+ let fbx=t.fb+S.inc.oth;const fbAl={fix:0,jahr:0,alltag:0,spar:0};
+ const ta=Math.min(fbx,rem.alltag);fbAl.alltag=ta;rem.alltag-=ta;fbx-=ta;const ts=Math.min(fbx,rem.spar);fbAl.spar=ts;rem.spar-=ts;fbx-=ts;
+ const N=rem.fix+rem.jahr+rem.alltag+rem.spar;
+ let ca=A.model==='50'?N/2:A.model==='pool'?(N+a-b)/2:N*(a+b?a/(a+b):.5);ca=Math.max(0,Math.min(N,ca));const cb=N-ca;
+ const per=(c)=>Object.fromEntries(Object.keys(rem).map(k=>[k,N?Math.round(rem[k]*c/N):0]));
+ return{pa:per(ca),pb:per(cb),fbAl,fbx,ra:a-ca-(A.fb==='a'?0:0),rb:b-cb,ca,cb};
+}
+
+const TOOLS={
+income(){
+ live.push(()=>{const f=fbCalc(),t=T();out('fbB',eur(f.base,1));out('fbZ',eur(f.zus,1));const zb=$('zusBox');if(zb)zb.hidden=!f.zus;out('fbS',eur(f.st,1));out('fbK',eur(f.kab,1));out('fbM',eur(f.mkz,1));out('fbT',eur(f.sum,1));out('incT',eur(t.inc,1));out('szM',eur(S.inc.sz/12,1));
+  S.inc.kids.forEach((a,i)=>out('kid'+i,eur(fbBase(a)+(S.inc.dis[i]?ZUS:0),1)))});
+ return `<h3>Euer Einnahmen-Rechner</h3><p class="hint">Tragt eure Nettobeträge ein. Familienbeihilfe und Kinderabsetzbetrag rechnet die App aus dem Alter der Kinder.</p>
+ <div class="fields">
+ <label>Name Partner/in 1${tIn('names.a','Name Partner/in 1')}</label>
+ <label>Netto pro Monat (12×)${nIn('inc.n1','Netto Partner/in 1')}</label>
+ <label>Name Partner/in 2${tIn('names.b','Name Partner/in 2')}</label>
+ <label>Netto pro Monat (12×)${nIn('inc.n2','Netto Partner/in 2')}</label>
+ <label>Sonstige Einnahmen pro Monat${nIn('inc.oth','Sonstige Einnahmen')}</label>
+ <label>13. + 14. Gehalt netto, beide zusammen pro Jahr${nIn('inc.sz','Sonderzahlungen pro Jahr')}</label>
+ </div>
+ <h3 style="font-size:19px;margin-top:22px">Kinder</h3>
+ <table class="stack"><thead><tr><th>Kind</th><th>Alter (Jahre)</th><th>Erhöhte Familienbeihilfe</th><th class="r">Familienbeihilfe</th><th></th></tr></thead><tbody>
+ ${S.inc.kids.map((a,i)=>`<tr><td>Kind ${i+1}</td><td><input type="text" inputmode="numeric" class="num" data-p="inc.kids.${i}" value="${esc(a)}" aria-label="Alter Kind ${i+1}"></td><td><label class="chk" style="min-height:40px"><input type="checkbox" data-p="inc.dis.${i}" ${S.inc.dis&&S.inc.dis[i]?'checked':''}> wegen Behinderung</label></td><td class="r">${o('kid'+i)}</td><td>${del('kids',i)}</td></tr>`).join('')}
+ </tbody></table>
+ <div style="margin-top:10px">${add('kids','Kind')}</div>
+ <label class="chk"><input type="checkbox" data-p="inc.mkz" ${S.inc.mkz?'checked':''}> Mehrkindzuschlag (nur bis 55.000 € zu versteuerndem Familieneinkommen, jährlicher Antrag)</label>
+ <table style="margin-top:8px"><tbody>
+ <tr><td>Familienbeihilfe Grundbeträge</td><td class="r">${o('fbB')}</td></tr>
+ <tr><td>Erhöhungsbetrag (erhebliche Behinderung)</td><td class="r">${o('fbZ')}</td></tr>
+ <tr><td>Geschwisterstaffelung</td><td class="r">${o('fbS')}</td></tr>
+ <tr><td>Kinderabsetzbetrag</td><td class="r">${o('fbK')}</td></tr>
+ <tr><td>Mehrkindzuschlag</td><td class="r">${o('fbM')}</td></tr>
+ <tr><td><b>Familienleistungen pro Monat</b></td><td class="r">${o('fbT')}</td></tr>
+ </tbody></table>
+ <div class="msg g" id="zusBox" hidden>Für ein Kind mit erheblicher Behinderung kommen 189,20 € pro Monat zur Familienbeihilfe dazu (Stand 2025–2027). Voraussetzung ist ein Antrag beim Finanzamt; der Grad der Behinderung wird über ein Gutachten des Sozialministeriumservice festgestellt. Pflegegeld bitte unter „Sonstige Einnahmen“ eintragen. Mit erhöhter Familienbeihilfe darf der Familienbonus Plus auch ab 2027 weiterhin zu 100 % einem Elternteil zugeordnet werden. Prüft in der Arbeitnehmerveranlagung zusätzlich die steuerlichen Freibeträge für außergewöhnliche Belastungen.</div>
+ <div class="sum"><div class="acc"><span>Einnahmen pro Monat (ohne Sonderzahlungen)</span>${o('incT')}</div><div><span>13./14. Gehalt umgerechnet pro Monat</span>${o('szM')}</div></div>`;
+},
+fix(){
+ live.push(()=>{const t=T(),s=S.fix.reduce((a,r)=>a+(r.c?r.s:0),0);out('fxT',eur(t.fix,1));out('fxS',eur(s,1));out('fxY',eur(s*12));out('fxN',S.fix.filter(r=>r.c).length+' Verträge')});
+ return `<h3>Fixkosten-Liste</h3><p class="hint">Ein Häkchen bei „prüfen“ setzt den Vertrag auf eure Check-Liste. Tipp: Unter „Umsätze“ findet die App wiederkehrende Abbuchungen automatisch.</p>
+ <table class="stack"><thead><tr><th>Posten</th><th class="r">€ / Monat</th><th>prüfen</th><th class="r">mögl. Ersparnis</th><th></th></tr></thead><tbody>
+ ${S.fix.map((r,i)=>`<tr><td>${tIn(`fix.${i}.n`,'Posten')}</td><td class="r">${nIn(`fix.${i}.a`,'Betrag')}</td><td><input type="checkbox" data-p="fix.${i}.c" ${r.c?'checked':''} aria-label="prüfen" style="width:22px;height:22px;accent-color:var(--pink)"></td><td class="r">${nIn(`fix.${i}.s`,'Ersparnis')}</td><td>${del('fix',i)}</td></tr>`).join('')}
+ </tbody></table><div style="margin-top:10px">${add('fix','Posten')}</div>
+ <div class="sum"><div><span>Fixkosten pro Monat</span>${o('fxT')}</div><div><span>Zu prüfen</span>${o('fxN')}</div><div class="acc"><span>Mögliche Ersparnis pro Monat</span>${o('fxS')}</div><div><span>… pro Jahr</span>${o('fxY')}</div></div>`;
+},
+year(){
+ live.push(()=>{const t=T();const due=Array(12).fill(0);let spread=0;S.year.forEach(r=>{if(r.m<0)spread+=r.a;else due[r.m]+=r.a});
+  let b=S.ys.start,min=Infinity,minM=0;const bal=[];
+  for(let m=0;m<12;m++){b+=t.yMon;if(S.ys.useSZ&&(m===5||m===10))b+=S.inc.sz/2;b-=due[m]+spread/12;bal.push(b);if(b<min){min=b;minM=m}}
+  const mx=Math.max(...due.map(d=>d+spread/12))||1;
+  $('yRows').innerHTML=due.map((d,m)=>{const v=d+spread/12;return `<div class="row"><span>${MON[m]} · ${eur(v)}</span><div class="tr"><i style="width:${v/mx*100}%"></i></div><b style="color:${bal[m]<0?'var(--warn)':'inherit'}">${eur(bal[m])}</b></div>`}).join('');
+  out('ySum',eur(t.ysum));out('yMon',eur(t.yMon));const pol=Math.max(0,Math.ceil(-min/50)*50);out('yPol',eur(pol));
+  $('yMsg').className='msg '+(min<0?'w':'g');$('yMsg').textContent=min<0?`Ohne Polster rutscht das Konto im ${MONL[minM]} auf ${eur(min)}. Überweist einmalig ${eur(pol)} als Startpolster, dann bleibt es das ganze Jahr im Plus.`:`Das Konto bleibt das ganze Jahr im Plus. Tiefster Stand: ${eur(min)} im ${MONL[minM]}.`});
+ const opt=m=>`<option value="-1"${m<0?' selected':''}>verteilt</option>`+MON.map((x,i)=>`<option value="${i}"${m===i?' selected':''}>${x}</option>`).join('');
+ return `<h3>Jahreskostenkalender</h3><p class="hint">„verteilt“ heißt: fällt übers Jahr verstreut an.</p>
+ <table class="stack"><thead><tr><th>Posten</th><th class="r">Betrag</th><th>Monat</th><th></th></tr></thead><tbody>
+ ${S.year.map((r,i)=>`<tr><td>${tIn(`year.${i}.n`,'Posten')}</td><td class="r">${nIn(`year.${i}.a`,'Betrag')}</td><td><select data-p="year.${i}.m" data-int="1" aria-label="Monat">${opt(r.m)}</select></td><td>${del('year',i)}</td></tr>`).join('')}
+ </tbody></table><div style="margin-top:10px">${add('year','Posten')}</div>
+ <div class="fields" style="margin-top:18px"><label>Startguthaben Jahreskostenkonto im Jänner${nIn('ys.start','Startguthaben')}</label></div>
+ <label class="chk"><input type="checkbox" data-p="ys.useSZ" ${S.ys.useSZ?'checked':''}> 13./14. Gehalt füllt das Jahreskostenkonto (je Hälfte im Juni und November)</label>
+ <div class="sum"><div><span>Jahreskosten gesamt</span>${o('ySum')}</div><div class="acc"><span>Dauerauftrag pro Monat</span>${o('yMon')}</div><div><span>Nötiges Startpolster</span>${o('yPol')}</div></div>
+ <h3 style="font-size:19px;margin-top:22px">Euer Jahr Monat für Monat</h3><p class="hint">Balken = fällige Kosten, rechts = Kontostand am Monatsende.</p>
+ <div class="rows" id="yRows"></div><div class="msg" id="yMsg"></div>`;
+},
+budget(){
+ live.push(()=>{const t=T();const mx=Math.max(...S.bud.map(r=>Math.max(r.p,r.i)))||1;
+  S.bud.forEach((r,i)=>{const e=$('bb'+i);if(e)e.innerHTML=`<div class="tr" style="height:20px"><i style="width:${r.p/mx*100}%"></i><i class="ist" style="width:${r.i/mx*100}%"></i></div><small style="color:${r.i>r.p?'var(--warn)':'var(--ok)'}">${r.i>r.p?'+'+eur(r.i-r.p)+' drüber':eur(r.p-r.i)+' übrig'}</small>`});
+  out('bP',eur(t.bud));out('bI',eur(t.budI));out('bW',eur(t.bud/4.33));out('bPe',eur(t.pers));
+  $('bMsg').className='msg '+(t.budI>t.bud?'w':'g');$('bMsg').textContent=!t.budI?'Ist-Werte eintragen – oder unter „Umsätze“ eure Kontoauszüge importieren, dann füllt die App sie aus.':t.budI>t.bud?`Im Ist liegt ihr ${eur(t.budI-t.bud)} über dem Plan. Schaut auf die roten Kategorien: Ist der Plan unrealistisch oder ist dort etwas aus dem Ruder gelaufen?`:`Ihr liegt ${eur(t.bud-t.budI)} unter dem Plan. Der Rest darf am Monatsende in einen Spartopf.`});
+ return `<h3>Budget: Plan gegen Ist</h3><p class="hint">Blauer Balken = Plan, rosa Linie = Ist. Die Kategorienamen gelten auch für den CSV-Import.</p>
+ <table class="stack"><thead><tr><th>Kategorie</th><th class="r">Plan</th><th class="r">Ist</th><th>Vergleich</th><th></th></tr></thead><tbody>
+ ${S.bud.map((r,i)=>`<tr><td>${tIn(`bud.${i}.n`,'Kategorie')}</td><td class="r">${nIn(`bud.${i}.p`,'Plan')}</td><td class="r">${nIn(`bud.${i}.i`,'Ist')}</td><td id="bb${i}" style="min-width:140px"></td><td>${del('bud',i)}</td></tr>`).join('')}
+ </tbody></table><div style="margin-top:10px">${add('bud','Kategorie')} <a class="btn s" href="#umsaetze">Ist aus Kontoauszügen</a></div>
+ <h3 style="font-size:19px;margin-top:22px">Persönliches Spielgeld pro Monat</h3>
+ <div class="fields"><label>${esc(S.names.a)}${nIn('pers.a','Spielgeld Partner/in 1')}</label><label>${esc(S.names.b)}${nIn('pers.b','Spielgeld Partner/in 2')}</label></div>
+ <div class="sum"><div><span>Budget Plan</span>${o('bP')}</div><div><span>Budget Ist</span>${o('bI')}</div><div class="acc"><span>Wochenbudget Alltagskonto</span>${o('bW')}</div><div><span>Spielgeld gesamt</span>${o('bPe')}</div></div>
+ <div class="msg" id="bMsg"></div>`;
+},
+pots(){
+ live.push(()=>{const t=T();S.pots.forEach((p,i)=>{out('pr'+i,eur(t.pots[i]));const g=p.ng?t.ngGoal:p.g;out('pp'+i,Math.min(100,Math.round(p.h/(g||1)*100))+' %')});
+  out('ngG',eur(t.ngGoal));out('pS',eur(t.pot));const av=t.inc-t.out;out('pA',eur(av));
+  $('pMsg').className='msg '+(t.pot>av?'w':'g');$('pMsg').textContent=t.pot>av?`Die Raten übersteigen euren Überschuss um ${eur(t.pot-av)}. Verlängert Termine oder senkt Ziele – Notgroschen zuerst.`:`Passt: Nach allen Töpfen bleiben ${eur(av-t.pot)} pro Monat ohne Aufgabe. Gebt ihnen eine – z. B. einen Topf für langfristiges Vermögen.`});
+ return `<h3>Eure Spartöpfe</h3><p class="hint">Das Ziel für den Notgroschen rechnet die App aus euren Monatsausgaben. Jeder Topf kann ein eigenes Spar-Unterkonto bei der Sparkasse sein.</p>
+ <div class="fields"><label>Notgroschen = Monatsausgaben ×<select data-p="ngM" data-int="1">${[3,4,5,6].map(n=>`<option${S.ngM===n?' selected':''}>${n}</option>`).join('')}</select></label></div>
+ <table class="stack" style="margin-top:12px"><thead><tr><th>Topf</th><th class="r">Ziel</th><th class="r">angespart</th><th class="r">Monate</th><th class="r">Rate</th><th class="r">erreicht</th><th></th></tr></thead><tbody>
+ ${S.pots.map((p,i)=>`<tr><td>${tIn(`pots.${i}.n`,'Topf')}</td><td class="r">${p.ng?o('ngG'):nIn(`pots.${i}.g`,'Ziel')}</td><td class="r">${nIn(`pots.${i}.h`,'angespart')}</td><td class="r">${nIn(`pots.${i}.m`,'Monate')}</td><td class="r">${o('pr'+i)}</td><td class="r">${o('pp'+i)}</td><td>${p.ng?'':del('pots',i)}</td></tr>`).join('')}
+ </tbody></table><div style="margin-top:10px">${add('pots','Topf')}</div>
+ <div class="sum"><div><span>Überschuss nach Fix, Jahr, Alltag</span>${o('pA')}</div><div class="acc"><span>Raten aller Töpfe</span>${o('pS')}</div></div><div class="msg" id="pMsg"></div>`;
+},
+split(){
+ live.push(()=>{const t=T(),a=S.inc.n1,b=S.inc.n2;const C=t.fix+t.yMon+t.bud+t.pot;const N=Math.max(0,C-t.fb-S.inc.oth);
+  const pa=a+b?a/(a+b):.5;
+  const M=[['50','50 : 50',N/2,N/2],['prop','Anteilig nach Einkommen',N*pa,N*(1-pa)],['pool','Gemeinsamer Topf',null,null]];
+  const pool=(a+b+t.fb+S.inc.oth-C)/2;
+  $('spl').innerHTML=M.map(m=>{const ra=m[2]==null?pool:a-m[2],rb=m[3]==null?pool:b-m[3];return `<div class="${S.acc.model===m[0]?'best':''}"><h5>${m[1]}${S.acc.model===m[0]?' · euer Modell':''}</h5>${m[2]==null?`<p>Alle Einkommen fließen zusammen, die gemeinsamen Kosten werden zuerst bezahlt.</p>`:`<p>${esc(S.names.a)} zahlt <b>${eur(m[2])}</b></p><p>${esc(S.names.b)} zahlt <b>${eur(m[3])}</b></p>`}<p>Bleibt ${esc(S.names.a)}: <b>${eur(ra)}</b></p><p>Bleibt ${esc(S.names.b)}: <b>${eur(rb)}</b></p><button class="btn s" type="button" data-model="${m[0]}">Dieses Modell nutzen</button></div>`}).join('');
+  out('sC',eur(C));out('sN',eur(N));out('sP',Math.round(pa*100)+' : '+Math.round((1-pa)*100))});
+ return `<h3>Aufteilungsrechner</h3><p class="hint">Gemeinsame Kosten = Fixkosten, Jahreskosten-Rücklage, Alltagsbudget und Spartöpfe. Familienleistungen und sonstige Einnahmen fließen zuerst hinein. „Bleibt“ enthält das persönliche Spielgeld. Das gewählte Modell steuert die Daueraufträge in Modul 7.</p>
+ <div class="sum" style="margin-top:0"><div><span>Gemeinsame Kosten</span>${o('sC')}</div><div><span>Davon aus den Gehältern zu tragen</span>${o('sN')}</div><div><span>Einkommensverhältnis</span>${o('sP')}</div></div>
+ <div class="cmp" id="spl"></div>`;
+},
+acct(){
+ const A=S.acc;
+ live.push(()=>{const t=T(),P=accPlan(t),d=A.day;
+  const lbl={fix:A.fix,jahr:A.jahr,alltag:A.alltag,spar:A.spar};
+  const card=(who,name,acct,pl,inc,pers,isFb)=>{const sum=Object.values(pl).reduce((s,v)=>s+v,0);const fbSum=isFb?Object.values(P.fbAl).reduce((s,v)=>s+v,0):0;
+   return `<div style="border-left-color:var(--sea)"><span><b>${esc(name)}</b> · ${esc(acct)}</span><b class="a">${eur(inc)}</b><small>Gehalt${isFb?' + Familienbeihilfe/Kinderabsetzbetrag':''} kommt hier an</small></div>`+
+   Object.keys(pl).filter(k=>pl[k]>0).map(k=>`<div><span>Dauerauftrag am ${d}. → <b>${esc(lbl[k])}</b></span><b class="a">${eur(pl[k])}</b></div>`).join('')+
+   (isFb?Object.keys(P.fbAl).filter(k=>P.fbAl[k]>0).map(k=>`<div style="border-left-color:#ffb3c8"><span>Dauerauftrag am 9. (Familienbeihilfe kommt frühestens am 6.) → <b>${esc(lbl[k])}</b></span><b class="a">${eur(P.fbAl[k])}</b></div>`).join(''):'')+
+   `<div style="border-left-color:${inc-sum-fbSum-pers<0?'var(--warn)':'var(--ok)'}"><span>Bleibt am eigenen Konto</span><b class="a">${eur(inc-sum-fbSum)}</b><small>davon ${eur(pers)} Spielgeld${inc-sum-fbSum-pers>=0?', Rest '+eur(inc-sum-fbSum-pers)+' am Monatsende in einen Spartopf':' – zu wenig, Modell oder Beträge anpassen'}</small></div>`};
+  const fbA=A.fb==='a',fbx=t.fb+S.inc.oth;
+  $('accA').innerHTML=card('a',S.names.a,A.ga,P.pa,S.inc.n1+(fbA?fbx:0),S.pers.a,fbA);
+  $('accB').innerHTML=card('b',S.names.b,A.gb,P.pb,S.inc.n2+(fbA?0:fbx),S.pers.b,!fbA);
+  const tot={fix:P.pa.fix+P.pb.fix+P.fbAl.fix,jahr:P.pa.jahr+P.pb.jahr+P.fbAl.jahr,alltag:P.pa.alltag+P.pb.alltag+P.fbAl.alltag,spar:P.pa.spar+P.pb.spar+P.fbAl.spar};
+  $('accT').innerHTML=Object.keys(tot).map(k=>`<div class="row"><span>${esc(lbl[k])}</span><div class="tr"><i style="width:${tot[k]/Math.max(...Object.values(tot),1)*100}%"></i></div><b>${eur(tot[k])}</b></div>`).join('');
+ });
+ const mo=[['prop','Anteilig nach Einkommen'],['50','50 : 50'],['pool','Gemeinsamer Topf (gleich viel bleibt)']];
+ return `<h3>Euer Dauerauftrags-Plan</h3><p class="hint">Zugeschnitten auf euer Modell: jede/r hat ein Girokonto bei der Kärntner Sparkasse, das Gemeinschaftskonto ist das Fixkostenkonto. Kontonamen könnt ihr anpassen.</p>
+ <div class="fields">
+ <label>Daueraufträge am<select data-p="acc.day" data-int="1">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${A.day===n?' selected':''}>${n}. des Monats</option>`).join('')}</select></label>
+ <label>Aufteilung<select data-p="acc.model">${mo.map(m=>`<option value="${m[0]}"${A.model===m[0]?' selected':''}>${m[1]}</option>`).join('')}</select></label>
+ <label>Familienbeihilfe kommt auf<select data-p="acc.fb"><option value="a"${A.fb==='a'?' selected':''}>Konto ${esc(S.names.a)}</option><option value="b"${A.fb==='b'?' selected':''}>Konto ${esc(S.names.b)}</option></select></label>
+ <label>Konto ${esc(S.names.a)}${tIn('acc.ga','Konto Partner/in 1')}</label>
+ <label>Konto ${esc(S.names.b)}${tIn('acc.gb','Konto Partner/in 2')}</label>
+ <label>Fixkosten →${tIn('acc.fix','Fixkostenkonto')}</label>
+ <label>Jahreskosten →${tIn('acc.jahr','Jahreskostenkonto')}</label>
+ <label>Alltag →${tIn('acc.alltag','Alltagskonto')}</label>
+ <label>Spartöpfe →${tIn('acc.spar','Sparkonto')}</label>
+ </div>
+ <div class="cmp" style="margin-top:16px"><div style="padding:0;border:0;background:none"><h5>${esc(S.names.a)}</h5><div class="acct" id="accA"></div></div><div style="padding:0;border:0;background:none"><h5>${esc(S.names.b)}</h5><div class="acct" id="accB"></div></div></div>
+ <h3 style="font-size:19px;margin-top:22px">Was auf den Zielkonten ankommt</h3><div class="rows" id="accT"></div>`;
+},
+goal(){
+ live.push(()=>{const g=S.goal,d=pDate(g.date),n=new Date();let mo=d?(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth():0;mo=Math.max(1,mo);const rate=Math.max(0,(g.amt-g.have)/mo);
+  $('gOut').innerHTML=`Wir sparen <b>${eur(g.amt)}</b> für <b>${esc(g.what||'…')}</b> bis zum <b>${d?d.toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'}):'…'}</b>. Dafür legen wir <b>${eur(rate)}</b> pro Monat zur Seite (${mo} Monate). Warum: ${esc(g.why||'…')}. Unser erster Schritt: ${esc(g.step||'…')}.`;
+  const t=T();$('gMsg').className='msg '+(rate>t.inc-t.out?'w':'g');$('gMsg').textContent=rate>t.inc-t.out?'Die Rate ist höher als euer gesamter Spielraum. Termin nach hinten oder Ziel kleiner.':'Tragt die Rate als Spartopf in Modul 5 ein, dann ist sie fix im System.'});
+ return `<h3>Zielformulierer</h3><p class="hint">Beispielziel – schreibt euer eigenes.</p>
+ <div class="fields"><label>Was genau?${tIn('goal.what','Was')}</label><label>Wie viel? (€)${nIn('goal.amt','Betrag')}</label><label>Schon angespart (€)${nIn('goal.have','angespart')}</label><label>Bis wann?<input type="date" data-p="goal.date" value="${esc(S.goal.date)}"></label><label>Warum ist uns das wichtig?${tIn('goal.why','Warum')}</label><label>Erster Schritt${tIn('goal.step','Erster Schritt')}</label></div>
+ <div class="goal" id="gOut"></div><div class="msg" id="gMsg"></div>`;
+},
+debt(){
+ const sim=ord=>{const D=S.debts.map(d=>({...d,paid:0})).filter(d=>d.b>0);if(!D.length)return null;
+  const order=[...D].sort(ord);let mo=0,int=0;const budget0=D.reduce((s,d)=>s+d.m,0)+S.extra;
+  while(D.some(d=>d.b>.005)&&mo<600){mo++;let bud=budget0;D.forEach(d=>{if(d.b>0){const i=d.b*d.r/1200;d.b+=i;int+=i}});
+   D.forEach(d=>{if(d.b>0){const p=Math.min(d.m,d.b);d.b-=p;bud-=p}});
+   for(const d of order){if(bud<=0)break;if(d.b>0){const p=Math.min(bud,d.b);d.b-=p;bud-=p}}
+   D.forEach(d=>{if(d.b<=.005&&!d.paid){d.b=0;d.paid=mo}})}
+  return{mo,int,ok:mo<600,order:order.map(d=>[d.n,d.paid])}};
+ live.push(()=>{const R=[['Schneeball','kleinste Schuld zuerst',(x,y)=>x.b-y.b],['Lawine','höchster Zins zuerst',(x,y)=>y.r-x.r]].map(([n,s,f])=>[n,s,sim(f)]);
+  const best=R[0][2]&&R[1][2]?(R[1][2].int<R[0][2].int-1?1:0):-1;
+  $('dOut').innerHTML=R.map(([n,s,r],i)=>`<div class="${i===best?'best':''}"><h5>${n} <span style="font-weight:400;color:var(--mut)">– ${s}</span></h5>${!r?'<p>Keine Schulden eingetragen.</p>':!r.ok?'<p style="color:var(--warn)">Mit diesen Raten werden die Schulden nicht getilgt – die Zinsen sind höher als die Raten.</p>':`<p>Schuldenfrei in <b>${r.mo} Monaten</b> (${(r.mo/12).toLocaleString('de-AT',{maximumFractionDigits:1})} Jahre)</p><p>Zinsen gesamt: <b>${eur(r.int)}</b></p><ol style="margin:6px 0 0;padding-left:1.2em">${r.order.map(([n,m])=>`<li>${esc(n)} – Monat ${m}</li>`).join('')}</ol>`}</div>`).join('')});
+ return `<h3>Tilgungsrechner</h3><p class="hint">Beispielwerte – löscht sie, wenn ihr keine Konsumschulden habt. Der Zusatzbetrag kommt jeden Monat zu den Mindestraten dazu.</p>
+ <table class="stack"><thead><tr><th>Schuld</th><th class="r">Restbetrag</th><th class="r">Zins % p.a.</th><th class="r">Rate</th><th></th></tr></thead><tbody>
+ ${S.debts.map((d,i)=>`<tr><td>${tIn(`debts.${i}.n`,'Schuld')}</td><td class="r">${nIn(`debts.${i}.b`,'Restbetrag')}</td><td class="r">${nIn(`debts.${i}.r`,'Zins')}</td><td class="r">${nIn(`debts.${i}.m`,'Rate')}</td><td>${del('debts',i)}</td></tr>`).join('')}
+ </tbody></table><div style="margin-top:10px">${add('debts','Schuld')}</div>
+ <div class="fields" style="margin-top:16px"><label>Zusatzbetrag pro Monat${nIn('extra','Zusatzbetrag')}</label></div>
+ <div class="cmp" id="dOut"></div>`;
+},
+rout(){
+ const R=[['Wochen-Check',7],['Money Date',30],['Monatsabschluss',30],['Quartals-Review',91],['Vertrags-Check',365],['Arbeitnehmerveranlagung',365],['Jahresplanung',365]];
+ live.push(()=>{const t=pDate(today());R.forEach((r,i)=>{const l=pDate(S.rout[i]);let s;if(!l)s='noch nie';else{const due=Math.round((l-t)/864e5)+r[1];s=due<=0?'jetzt fällig':'in '+due+' Tagen'}
+  out('rl'+i,l?l.toLocaleDateString('de-AT'):'–');const e=document.querySelector(`[data-o="rs${i}"]`);if(e){e.textContent=s;e.style.color=/fällig|nie/.test(s)?'var(--warn)':'var(--ok)'}})});
+ return `<h3>Routinen-Tracker</h3><p class="hint">Tippt auf „heute erledigt“, wenn ihr eine Routine gemacht habt.</p>
+ <table class="stack"><thead><tr><th>Routine</th><th>Rhythmus</th><th>Zuletzt</th><th>Nächstes Mal</th><th></th></tr></thead><tbody>
+ ${R.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]===7?'wöchentlich':r[1]===30?'monatlich':r[1]===91?'vierteljährlich':'jährlich'}</td><td>${o('rl'+i)}</td><td>${o('rs'+i)}</td><td><button class="btn s" type="button" data-rout="${i}">heute erledigt</button></td></tr>`).join('')}
+ </tbody></table>`;
+}
+};
+const NEW={kids:()=>8,fix:()=>({n:'',a:0,c:false,s:0}),year:()=>({n:'',a:0,m:-1}),bud:()=>({n:'',p:0,i:0}),pots:()=>({n:'',g:1000,h:0,m:12}),debts:()=>({n:'',b:0,r:0,m:0})};
+
+/* ---------- CSV-Import ---------- */
+const CSV={pending:null};
+function decodeBuf(buf){const u=new Uint8Array(buf);
+ if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u.subarray(2));
+ if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u.subarray(2));
+ if(u.length>3&&u[1]===0&&u[3]===0)return new TextDecoder('utf-16le').decode(u);
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^\uFEFF/,'')}catch(e){return new TextDecoder('windows-1252').decode(u)}}
+
+async function inflateRaw(d){return new Uint8Array(await new Response(new Response(d).body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+async function readXlsx(buf){
+ const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+ for(let i=u.length-22;i>=Math.max(0,u.length-65600);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error('zip');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};const td=new TextDecoder();
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=td.decode(u.subarray(p+46,p+46+nl));F[name]={meth,cs,lo};p+=46+nl+el+cl}
+ const get=async name=>{const f=F[name];if(!f)return null;const nl=dv.getUint16(f.lo+26,true),el=dv.getUint16(f.lo+28,true);const d=u.subarray(f.lo+30+nl+el,f.lo+30+nl+el+f.cs);return td.decode(f.meth===8?await inflateRaw(d):d)};
+ const xml=t=>new DOMParser().parseFromString(t,'application/xml');
+ const ss=[];const sst=await get('xl/sharedStrings.xml');if(sst)[...xml(sst).getElementsByTagName('si')].forEach(si=>ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join('')));
+ const sheet=Object.keys(F).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];if(!sheet)throw new Error('sheet');
+ const doc=xml(await get(sheet));const rows=[];
+ for(const r of doc.getElementsByTagName('row')){const row=[];for(const c of r.getElementsByTagName('c')){const ref=c.getAttribute('r')||'';const col=[...ref.replace(/\d+/g,'')].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;const t=c.getAttribute('t');const v=c.getElementsByTagName('v')[0];let val='';
+  if(t==='s')val=ss[+(v?v.textContent:0)]||'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else val=v?v.textContent:'';
+  row[col>=0?col:row.length]=val}
+  for(let i=0;i<row.length;i++)if(row[i]==null)row[i]='';rows.push(row)}
+ return rows.filter(r=>r.some(x=>String(x).trim()!==''))}
+function detectDelim(txt){const line=txt.split(/\r?\n/).slice(0,15).join('\n');let best=';',bc=-1;for(const d of[';',',','\t','|']){const c=line.split(d).length;if(c>bc){bc=c;best=d}}return best}
+function parseCSV(txt,d){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
+ if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
+const H={date:[/^buchungsdatum/i,/completed date|datum des abschlusses|abschlussdatum/i,/^datum$/i,/^date$/i,/buchungstag/i,/valuta/i,/started date|datum des beginns|startdatum/i,/datum|date/i],
+ amount:[/^betrag$/i,/^amount$/i,/^betrag/i,/amount|betrag/i],
+ text:[/partnername|partner name|empfänger|auftraggeber|zahlungsempfänger/i,/^description$|^beschreibung$/i,/buchungstext|verwendungszweck|zahlungsreferenz|buchungs-info|buchungsinfo|^text$/i],
+ fee:[/^fee$|gebühr|spesen/i],state:[/^state$|^status$/i],cur:[/^currency$|^währung$/i],type:[/^type$|^art$|^typ$/i]};
+function guessMap(hdr){const pick=(list,excl=[],strict=1)=>{for(const re of list){const i=hdr.findIndex((h,j)=>re.test(h.trim())&&!excl.includes(j)&&!(strict&&/fee|gebühr|spesen|saldo|balance/i.test(h)));if(i>=0)return i}return -1};
+ const date=pick(H.date),amount=pick(H.amount);const t1=pick(H.text.slice(0,1));const t2=pick(H.text.slice(1),[t1]);
+ return{date,amount,t1,t2,fee:pick(H.fee,[],0),state:pick(H.state),cur:pick(H.cur),type:pick(H.type)}}
+function pAmt(s){s=String(s||'').trim();if(!s)return NaN;let neg=/^-|-$|^\(.*\)$/.test(s)||/^−/.test(s);s=s.replace(/[^\d,.]/g,'');
+ const lc=s.lastIndexOf(','),ld=s.lastIndexOf('.');if(lc>=0&&ld>=0){if(lc>ld)s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'')}
+ else if(lc>=0)s=s.replace(/\.(?=\d{3})/g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const n=parseFloat(s);return isFinite(n)?(neg?-n:n):NaN}
+function pDt(s){s=String(s||'').trim();let m;
+ if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+parseFloat(s)*864e5);return d.toISOString().slice(0,10)}
+ if(m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+ if(m=/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/.exec(s)){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+ return ''}
+function findHeader(rows){for(let i=0;i<Math.min(rows.length,20);i++){const g=guessMap(rows[i]);if(g.date>=0&&g.amount>=0)return i}return 0}
+const BAD=/pending|reverted|declined|failed|ausstehend|storniert|abgelehnt|rückgängig|fehlgeschlagen/i;
+function buildTx(P,acc){const m=P.map,out=[];let skip=0,cur=0;
+ for(const r of P.rows.slice(P.hi+1)){
+  if(m.state>=0&&BAD.test(r[m.state]||'')){skip++;continue}
+  if(m.cur>=0&&r[m.cur]&&!/^eur$/i.test(r[m.cur].trim())){cur++;continue}
+  const d=pDt(r[m.date]);let a=pAmt(r[m.amount]);if(!d||!isFinite(a)){skip++;continue}
+  if(m.fee>=0){const f=pAmt(r[m.fee]);if(isFinite(f)&&f)a-=Math.abs(f)}
+  const t=[r[m.t1],m.t2>=0?r[m.t2]:'',m.type>=0?r[m.type]:''].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
+  out.push({d,a:Math.round(a*100)/100,t,acc})}
+ return{out,skip,cur}}
+function txId(x){let h=0;const s=x.d+'|'+x.a+'|'+x.t+'|'+x.acc;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h.toString(36)}
+function cats(){return[...S.bud.map(b=>b.n).filter(Boolean),...SPECIAL]}
+function catFor(x){const t=' '+x.t.toLowerCase()+' ';for(const r of S.rules){if(r.k&&t.includes(r.k.toLowerCase()))return r.c}return x.a>0?'Einnahme':'Nicht zugeordnet'}
+function importTx(list){const ids=new Set(S.tx.map(x=>x.id));let n=0,dup=0;list.forEach(x=>{x.id=txId(x);if(ids.has(x.id)){dup++;return}ids.add(x.id);x.c=catFor(x);S.tx.push(x);n++});S.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return{n,dup}}
+const sig=h=>h.map(x=>x.trim().toLowerCase()).join('|');
+async function handleCSV(files){
+ for(const f of files){let rows;const buf=await f.arrayBuffer();const u8=new Uint8Array(buf);
+  if(u8[0]===0x50&&u8[1]===0x4B){try{rows=await readXlsx(buf)}catch(e){toast(f.name+': Excel-Datei konnte nicht gelesen werden. Bitte als CSV exportieren.');continue}}
+  else{const txt=decodeBuf(buf);rows=parseCSV(txt,detectDelim(txt))}
+  if(!rows.length){toast(f.name+': leer');continue}
+  const hi=findHeader(rows),hdr=rows[hi].map(x=>x.trim());const known=S.maps[sig(hdr)];
+  CSV.pending={name:f.name,rows,hi,hdr,map:known?{...known.map}:guessMap(hdr),acc:known?known.acc:(/revolut/i.test(f.name)||hdr.some(h=>/^product$|^produkt$/i.test(h))?'Revolut':S.accts[0])};
+  if(known&&CSV.pending.map.date>=0&&CSV.pending.map.amount>=0){commitCSV(true)}else{show()}
+ }}
+function commitCSV(silent){const P=CSV.pending;if(!P)return;if(P.map.date<0||P.map.amount<0){toast('Bitte Datum und Betrag zuordnen.');return}
+ const r=buildTx(P,P.acc);const res=importTx(r.out);S.maps[sig(P.hdr)]={map:P.map,acc:P.acc};CSV.pending=null;touch();
+ if(r.out.length&&!S.txMonth)S.txMonth=r.out[0].d.slice(0,7);
+ show();toast(`${P.name}: ${res.n} neue Umsätze${res.dup?', '+res.dup+' schon vorhanden':''}${r.skip?', '+r.skip+' übersprungen':''}${r.cur?', '+r.cur+' in Fremdwährung ignoriert':''}.`)}
+function fixSuggest(){const g={};S.tx.filter(x=>x.a<0&&x.c!=='Sparen & Umbuchung'&&x.c!=='Ignorieren').forEach(x=>{const k=x.t.toLowerCase().replace(/[0-9]+/g,'').replace(/[^a-zäöüß& ]/g,' ').split(/\s+/).filter(w=>w.length>2).slice(0,3).join(' ');if(!k)return;(g[k]=g[k]||[]).push(x)});
+ const have=S.fix.map(f=>f.n.toLowerCase());
+ return Object.entries(g).map(([k,l])=>{const months=new Set(l.map(x=>x.d.slice(0,7)));const am=l.map(x=>-x.a);const mn=Math.min(...am),mx=Math.max(...am);return{k,l,months:months.size,avg:am.reduce((s,v)=>s+v,0)/am.length,stable:mx<=mn*1.15}})
+  .filter(s=>s.months>=2&&s.stable&&s.l.length<=s.months+1&&!have.some(h=>h&&(h.includes(s.k.split(' ')[0])||s.k.includes(h.split(' ')[0]))))
+  .sort((a,b)=>b.avg-a.avg).slice(0,15)}
+function viewTx(){
+ const P=CSV.pending;
+ if(P){const opt=(sel,none)=>`${none?'<option value="-1">– keine –</option>':''}`+P.hdr.map((h,i)=>`<option value="${i}"${sel===i?' selected':''}>${esc(h||'Spalte '+(i+1))}</option>`).join('');
+  const prev=P.rows.slice(P.hi+1,P.hi+6);
+  return `<div class="mhead"><span class="k">CSV-Import · ${esc(P.name)}</span><h2>Spalten zuordnen</h2><p>Die App hat die Spalten so erkannt. Prüft kurz, ob Datum, Betrag und Text stimmen. Die Zuordnung wird für dieses Dateiformat gespeichert – beim nächsten Import geht es automatisch.</p></div>
+  <div class="tool"><div class="fields">
+  <label>Konto${`<select id="cAcc">${S.accts.map(a=>`<option${a===P.acc?' selected':''}>${esc(a)}</option>`).join('')}</select>`}</label>
+  <label>Datum<select data-cm="date">${opt(P.map.date)}</select></label>
+  <label>Betrag<select data-cm="amount">${opt(P.map.amount)}</select></label>
+  <label>Text 1 (Empfänger)<select data-cm="t1">${opt(P.map.t1,1)}</select></label>
+  <label>Text 2 (Verwendungszweck)<select data-cm="t2">${opt(P.map.t2,1)}</select></label>
+  <label>Gebühr (optional)<select data-cm="fee">${opt(P.map.fee,1)}</select></label>
+  <label>Status (optional)<select data-cm="state">${opt(P.map.state,1)}</select></label>
+  <label>Währung (optional)<select data-cm="cur">${opt(P.map.cur,1)}</select></label>
+  </div>
+  <h3 style="font-size:19px;margin-top:20px">Vorschau</h3><div class="scroll"><table><thead><tr><th>Datum</th><th>Text</th><th class="r">Betrag</th></tr></thead><tbody id="cPrev"></tbody></table></div>
+  <div class="pager"><button class="btn" type="button" id="cCancel">Abbrechen</button><button class="btn p" type="button" id="cOk">Importieren</button></div></div>`}
+ const months=[...new Set(S.tx.map(x=>x.d.slice(0,7)))].sort().reverse();
+ if(!S.txMonth||!months.includes(S.txMonth))S.txMonth=months[0]||'';
+ const C=cats();const f=S.txFilter||'';const only=!!S.txOnly;
+ const list=S.tx.filter(x=>x.d.slice(0,7)===S.txMonth&&(!only||x.c==='Nicht zugeordnet')&&(!f||x.t.toLowerCase().includes(f.toLowerCase())));
+ const sums={};S.tx.filter(x=>x.d.slice(0,7)===S.txMonth&&x.a<0).forEach(x=>sums[x.c]=(sums[x.c]||0)-x.a);
+ const budSum=S.bud.map(b=>[b.n,sums[b.n]||0]);const mx=Math.max(...budSum.map(b=>b[1]),...S.bud.map(b=>b.p),1);
+ const sug=fixSuggest();
+ const mLab=m=>{const[y,mm]=m.split('-');return MONL[+mm-1]+' '+y};
+ return `<div class="mhead"><span class="k">Kontoauszüge · alles bleibt auf diesem Gerät</span><h2>Umsätze</h2><p>Exportiert eure Umsätze als CSV (oder Excel) aus George und aus der Revolut-App und ladet sie hier. Die Datei wird nur im Browser gelesen – nichts wird hochgeladen.</p></div>
+ <div class="tool"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+ <label class="btn p" style="cursor:pointer">CSV- oder Excel-Dateien wählen<input type="file" id="csvIn" accept=".csv,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
+ <span class="hint" style="margin:0">${S.tx.length} Umsätze gespeichert</span>
+ ${S.tx.length?'<button class="btn s" type="button" id="txClear">Alle Umsätze löschen</button>':''}</div>
+ <p class="hint" style="margin-top:10px">Konten für die Zuordnung: ${S.accts.map((a,i)=>`<input type="text" data-p="accts.${i}" value="${esc(a)}" aria-label="Kontoname" style="max-width:220px;display:inline-block;margin:2px">`).join('')}</p></div>
+ ${months.length?`<div class="tool"><div class="fields">
+ <label>Monat<select id="txM">${months.map(m=>`<option value="${m}"${m===S.txMonth?' selected':''}>${mLab(m)}</option>`).join('')}</select></label>
+ <label>Suchen<input type="text" id="txF" value="${esc(f)}"></label></div>
+ <label class="chk"><input type="checkbox" id="txO" ${only?'checked':''}> nur nicht zugeordnete</label>
+ <h3 style="font-size:19px;margin-top:10px">Ausgaben ${mLab(S.txMonth)} nach Budget</h3><p class="hint">Blauer Balken = Plan, rosa = tatsächlich.</p>
+ <div class="rows">${budSum.map(([n,v])=>{const p=(S.bud.find(b=>b.n===n)||{}).p||0;return `<div class="row"><span>${esc(n)}</span><div class="tr"><i style="width:${p/mx*100}%"></i><i class="ist" style="width:${v/mx*100}%"></i></div><b style="color:${v>p?'var(--warn)':'inherit'}">${eur(v)}</b></div>`}).join('')}</div>
+ <p class="hint" style="margin-top:10px">Außerdem: Fixkosten ${eur(sums['Fixkosten']||0)} · Jahreskosten ${eur(sums['Jahreskosten']||0)} · Umbuchungen ${eur(sums['Sparen & Umbuchung']||0)} · nicht zugeordnet ${eur(sums['Nicht zugeordnet']||0)}</p>
+ <button class="btn p" type="button" id="txApply">Als Ist-Werte in Modul 4 übernehmen</button>
+ <h3 style="font-size:19px;margin-top:24px">Umsätze (${list.length})</h3>
+ <table class="stack"><thead><tr><th>Datum</th><th>Text</th><th>Konto</th><th class="r">Betrag</th><th>Kategorie</th><th></th></tr></thead><tbody>
+ ${list.slice(0,300).map(x=>`<tr><td>${esc(x.d.split('-').reverse().join('.'))}</td><td style="max-width:360px">${esc(x.t)}</td><td>${esc(x.acc)}</td><td class="r" style="color:${x.a<0?'inherit':'var(--ok)'}">${eur(x.a,1)}</td><td><select data-txc="${x.id}" aria-label="Kategorie">${C.map(c=>`<option${c===x.c?' selected':''}>${esc(c)}</option>`).join('')}</select></td><td><button class="btn s" type="button" data-rule="${x.id}">Regel</button></td></tr>`).join('')}
+ </tbody></table>${list.length>300?'<p class="hint">Es werden die ersten 300 angezeigt – nutzt die Suche.</p>':''}</div>`:''}
+ ${sug.length?`<div class="tool"><h3>Wiederkehrende Abbuchungen</h3><p class="hint">Diese Zahlungen kommen in mehreren Monaten mit ähnlichem Betrag vor und stehen noch nicht in euren Fixkosten.</p>
+ <table class="stack"><thead><tr><th>Zahlung</th><th>Monate</th><th class="r">Ø Betrag</th><th></th></tr></thead><tbody>${sug.map((s,i)=>`<tr><td>${esc(s.l[0].t)}</td><td>${s.months}</td><td class="r">${eur(s.avg,1)}</td><td><button class="btn s" type="button" data-sug="${i}">Zu Fixkosten</button></td></tr>`).join('')}</tbody></table></div>`:''}
+ <div class="tool"><h3>Regeln</h3><p class="hint">Enthält der Umsatztext das Stichwort, bekommt er die Kategorie. Die erste passende Regel gewinnt.</p>
+ <table class="stack"><thead><tr><th>Stichwort</th><th>Kategorie</th><th></th></tr></thead><tbody>${S.rules.map((r,i)=>`<tr><td>${tIn(`rules.${i}.k`,'Stichwort')}</td><td><select data-p="rules.${i}.c">${C.map(c=>`<option${c===r.c?' selected':''}>${esc(c)}</option>`).join('')}</select></td><td>${del('rules',i)}</td></tr>`).join('')}</tbody></table>
+ <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">${add('rules','Regel')}<button class="btn s" type="button" id="txRe">Regeln auf nicht zugeordnete anwenden</button></div></div>`;
+}
+function bindTx(){
+ const P=CSV.pending;
+ if(P){const prev=()=>{const r=buildTx({...P,rows:P.rows.slice(0,P.hi+7)},P.acc);$('cPrev').innerHTML=r.out.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t)}</td><td class="r">${eur(x.a,1)}</td></tr>`).join('')||'<tr><td colspan="3">Keine gültigen Zeilen – bitte Spalten prüfen.</td></tr>'};
+  prev();document.querySelectorAll('[data-cm]').forEach(s=>s.addEventListener('change',()=>{P.map[s.dataset.cm]=+s.value;prev()}));
+  $('cAcc').addEventListener('change',e=>P.acc=e.target.value);$('cOk').addEventListener('click',()=>commitCSV());$('cCancel').addEventListener('click',()=>{CSV.pending=null;show()});return}
+ $('csvIn').addEventListener('change',e=>{handleCSV([...e.target.files]);e.target.value=''});
+ const m=$('txM');if(!m)return;
+ m.addEventListener('change',()=>{S.txMonth=m.value;persist();show()});
+ $('txF').addEventListener('change',e=>{S.txFilter=e.target.value;show()});
+ $('txO').addEventListener('change',e=>{S.txOnly=e.target.checked;show()});
+ $('txApply').addEventListener('click',()=>{const s={};S.tx.filter(x=>x.d.slice(0,7)===S.txMonth&&x.a<0).forEach(x=>s[x.c]=(s[x.c]||0)-x.a);S.bud.forEach(b=>b.i=Math.round(s[b.n]||0));touch();toast('Ist-Werte übernommen.');location.hash='budget'});
+ $('txRe').addEventListener('click',()=>{let n=0;S.tx.forEach(x=>{if(x.c==='Nicht zugeordnet'){const c=catFor(x);if(c!==x.c){x.c=c;n++}}});touch();show();toast(n+' Umsätze zugeordnet.')});
+ const cl=$('txClear');if(cl)cl.addEventListener('click',async()=>{const r=await ask({title:'Alle Umsätze löschen?',text:'Die importierten Umsätze werden von diesem Gerät entfernt. Regeln und Budget bleiben.',buttons:[{l:'Abbrechen',v:null},{l:'Löschen',v:true,p:1}]});if(r.v){S.tx=[];touch();show()}});
+}
+
+/* ---------- Sicherung & Einstellungen ---------- */
+function viewData(){
+ const sec=window.isSecureContext&&!!(window.crypto&&crypto.subtle);const fs='showSaveFilePicker' in window;
+ return `<div class="mhead"><span class="k">Eure Daten gehören euch</span><h2>Sicherung &amp; Einstellungen</h2><p>Alles liegt nur auf diesem Gerät. Für iCloud oder ein anderes Gerät erstellt ihr eine verschlüsselte Sicherungsdatei.</p></div>
+ ${sec?'':'<div class="msg w">Diese Seite läuft nicht über https:// – Verschlüsselung und Offline-Modus sind deaktiviert. Siehe Anleitung, Schritt „Hosting“.</div>'}
+ <div class="tool"><h3>Sicherung</h3><p class="hint">Status: <span id="sState2"></span></p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p" type="button" id="dSave">Jetzt sichern</button><label class="btn" style="cursor:pointer">Sicherung laden<input type="file" id="dLoad" accept="application/json,.json" hidden></label>${SESS.key?'<button class="btn" type="button" id="dLock">Passwort vergessen (sperren)</button>':''}</div>
+ <p class="hint" style="margin-top:12px">iPad/iPhone: „Jetzt sichern“ → „Teilen …“ → „In Dateien sichern“ → iCloud Drive → euer Ordner → „Ersetzen“. Laden: Datei in iCloud Drive auswählen.</p></div>
+ ${fs?`<div class="tool"><h3>Auto-Sicherung (PC)</h3><p class="hint">Chrome und Edge können direkt in eine Datei schreiben – z. B. im iCloud-Drive-Ordner von „iCloud für Windows“. Jede Änderung wird nach 2 Sekunden gesichert.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap">${FS.ok?`<span>Verbunden mit <b>${esc(FS.handle.name)}</b></span><button class="btn" type="button" id="fsOff">Trennen</button>`:FS.handle?`<button class="btn p" type="button" id="fsResume">Auto-Sicherung fortsetzen (${esc(FS.handle.name)})</button><button class="btn" type="button" id="fsOff">Trennen</button>`:'<button class="btn p" type="button" id="fsOn">Datei wählen und verbinden</button>'}</div></div>`:''}
+ <div class="tool"><h3>Dieses Gerät</h3><div class="fields"><label>Gerätename (steht in der Sicherung)<input type="text" id="devName" value="${esc(DEV)}"></label></div>
+ <p class="hint" style="margin-top:10px">Speicherschutz: <span id="persist">wird geprüft …</span></p></div>
+ <div class="tool"><h3>Zurücksetzen</h3><p class="hint">Löscht alle Eingaben auf diesem Gerät und lädt die Beispielwerte. Sicherungsdateien bleiben unberührt.</p><button class="btn" type="button" id="dReset">Alles zurücksetzen</button></div>`;
+}
+function bindData(){
+ const s2=$('sState2');if(s2)s2.textContent=$('sState').textContent;
+ $('dSave').addEventListener('click',doSave);
+ $('dLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)readBackup(await f.text())});
+ const lk=$('dLock');if(lk)lk.addEventListener('click',()=>{SESS.key=null;SESS.salt=null;FS.ok=false;show();toast('Passwort aus dem Speicher entfernt.')});
+ const on=$('fsOn');if(on)on.addEventListener('click',connectFS);
+ const rs=$('fsResume');if(rs)rs.addEventListener('click',resumeFS);
+ const off=$('fsOff');if(off)off.addEventListener('click',async()=>{FS.handle=null;FS.ok=false;await DB.del('fsh');show()});
+ $('devName').addEventListener('change',e=>{DEV=e.target.value.trim()||DEV;DB.set('dev',DEV)});
+ $('dReset').addEventListener('click',async()=>{const r=await ask({title:'Alles zurücksetzen?',text:'Alle Eingaben, Häkchen und importierten Umsätze auf diesem Gerät werden gelöscht.',buttons:[{l:'Abbrechen',v:null},{l:'Zurücksetzen',v:true,p:1}]});if(r.v){S=def();persist();show();toast('Zurückgesetzt.')}});
+ const pe=$('persist');if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>pe.textContent=p?'aktiv – der Browser löscht die Daten nicht von sich aus.':'nicht bestätigt. Am iPad/iPhone: App über das Symbol am Home-Bildschirm öffnen, nicht im Safari-Tab.');else pe.textContent='nicht verfügbar';
+}
+
+/* ---------- Ansichten ---------- */
+let cur='';
+function nav(){
+ const md=m=>m.lessons.every((l,i)=>S.done[m.id+i]);
+ $('nav').innerHTML=`<a href="#ueberblick" class="${cur==='ueberblick'?'on':''}">Überblick</a>`+MODS.map(m=>`<a href="#${m.id}" class="${cur===m.id?'on':''}">${md(m)?'<span class="ck">✓</span>':''}${m.title}</a>`).join('')+`<a href="#umsaetze" class="${cur==='umsaetze'?'on':''}">Umsätze</a><a href="#sicherung" class="${cur==='sicherung'?'on':''}">Sicherung</a>`;
+ const on=$('nav').querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
+}
+function overview(){
+ return `<div class="mhead"><span class="k">12 Wochen · 1–2 Stunden pro Woche</span><h2>Euer Fahrplan</h2><p>Jede Woche ein Schritt. Lest die Lektionen gemeinsam, füllt die Rechner mit euren echten Zahlen und hakt die Aufgaben ab. Oben seht ihr laufend, wohin euer Geld fließt.</p></div>
+ <div class="plan">${PLAN.map(([w,id,t])=>{const m=MODS.find(x=>x.id===id);return `<div><span class="wk">${w}</span><h4>${t}</h4><a class="btn s" href="#${id}">${m.nr}: ${m.title}</a></div>`}).join('')}</div>
+ <div class="mhead" style="margin-top:40px"><h2>Alle Module</h2></div>
+ <div class="plan">${MODS.map(m=>{const n=m.lessons.filter((l,i)=>S.done[m.id+i]).length;return `<div><span class="wk">${m.nr} · ${n} von ${m.lessons.length} Lektionen</span><h4>${m.title}</h4><p style="margin:4px 0 10px;color:var(--mut)">${m.lead}</p><a class="btn s" href="#${m.id}">Öffnen</a></div>`}).join('')}
+ <div><span class="wk">Werkzeug</span><h4>Umsätze</h4><p style="margin:4px 0 10px;color:var(--mut)">CSV aus George und Revolut importieren, kategorisieren, Ist-Werte füllen.</p><a class="btn s" href="#umsaetze">Öffnen</a></div>
+ <div><span class="wk">Werkzeug</span><h4>Sicherung</h4><p style="margin:4px 0 10px;color:var(--mut)">Verschlüsselt in iCloud Drive sichern und auf anderen Geräten laden.</p><a class="btn s" href="#sicherung">Öffnen</a></div></div>`;
+}
+function module(m){
+ const k=MODS.indexOf(m),prev=MODS[k-1],next=MODS[k+1];
+ return `<div class="mhead"><span class="k">${m.nr} · ${m.lessons.length} Lektionen</span><h2>${m.title}</h2><p>${m.lead}</p></div>
+ <div class="grid"><div>
+ ${m.lessons.map((l,i)=>`<section class="lesson" id="${m.id}-l${i+1}"><span class="n">Lektion ${i+1}</span><h3>${l.t}</h3>${l.h}
+ <label class="done ${S.done[m.id+i]?'y':''}"><input type="checkbox" data-done="${m.id+i}" ${S.done[m.id+i]?'checked':''}> ${S.done[m.id+i]?'Erledigt':'Als erledigt markieren'}</label></section>`).join('')}
+ <div class="tool" id="tool">${TOOLS[m.tool]()}</div>
+ <div class="pager">${prev?`<a class="btn" href="#${prev.id}">← ${prev.title}</a>`:'<a class="btn" href="#ueberblick">← Überblick</a>'}${next?`<a class="btn p" href="#${next.id}">Weiter: ${next.title} →</a>`:'<a class="btn p" href="#ueberblick">Zum Überblick →</a>'}</div>
+ </div><aside><div class="side">
+ <div class="toc"><h4>In diesem Modul</h4>${m.lessons.map((l,i)=>`<a href="#${m.id}" data-jump="${m.id}-l${i+1}">${S.done[m.id+i]?'<span>✓</span> ':''}${l.t}</a>`).join('')}<a href="#${m.id}" data-jump="tool">Rechner</a></div>
+ <div class="tasks"><h4>Aufgaben dieser Woche</h4>${m.tasks.map((t,i)=>`<label><input type="checkbox" data-task="${m.id+i}" ${S.tasks[m.id+i]?'checked':''}><span>${t}</span></label>`).join('')}</div>
+ </div></aside></div>`;
+}
+function show(){
+ const h=location.hash.slice(1);const m=MODS.find(x=>x.id===h);const nc=m?m.id:(h==='umsaetze'||h==='sicherung')?h:'ueberblick';
+ const changed=nc!==cur;cur=nc;live=[];
+ $('main').innerHTML=m?module(m):nc==='umsaetze'?viewTx():nc==='sicherung'?viewData():overview();
+ if(nc==='umsaetze')bindTx();if(nc==='sicherung')bindData();
+ nav();recalc();
+ if(changed&&h&&$('main').scrollIntoView)$('main').scrollIntoView({block:'start'});
+}
+function rerender(){const y=scrollY;live=[];const m=MODS.find(x=>x.id===cur);if(m)$('tool').innerHTML=TOOLS[m.tool]();else show();recalc();scrollTo(0,y)}
+function recalc(){const t=T();hero(t);live.forEach(f=>{try{f()}catch(e){console.error(e)}})}
+
+/* ---------- Ereignisse ---------- */
+const main=$('main');
+const LIST=l=>l==='kids'?S.inc.kids:S[l];
+main.addEventListener('input',e=>{const el=e.target,p=el.dataset.p;if(!p||el.tagName==='SELECT'||el.type==='checkbox')return;
+ set(p,el.classList.contains('num')?num(el.value):el.value);touch();recalc()});
+main.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.p&&(el.tagName==='SELECT'||el.type==='checkbox')){set(el.dataset.p,el.type==='checkbox'?el.checked:el.dataset.int?parseInt(el.value,10):el.value);touch();recalc()}
+ if(/^(names\.|inc\.mkz|inc\.dis|acc\.fb|acc\.model|accts\.|bud\.\d+\.n)/.test(el.dataset.p||''))rerender();
+ if(el.dataset.done){S.done[el.dataset.done]=el.checked;touch();const y=scrollY;show();scrollTo(0,y)}
+ if(el.dataset.task){S.tasks[el.dataset.task]=el.checked;touch();recalc()}
+ if(el.dataset.txc){const x=S.tx.find(t=>t.id===el.dataset.txc);if(x){x.c=el.value;touch()}}
+});
+main.addEventListener('click',async e=>{const b=e.target.closest('button,a');if(!b)return;
+ if(b.dataset.add){LIST(b.dataset.add).push(b.dataset.add==='rules'?{k:'',c:'Nicht zugeordnet'}:NEW[b.dataset.add]());if(b.dataset.add==='kids')S.inc.dis.push(false);touch();rerender()}
+ else if(b.dataset.del){LIST(b.dataset.del).splice(+b.dataset.i,1);if(b.dataset.del==='kids')S.inc.dis.splice(+b.dataset.i,1);touch();rerender()}
+ else if(b.dataset.rout){S.rout[b.dataset.rout]=today();touch();recalc()}
+ else if(b.dataset.model){S.acc.model=b.dataset.model;touch();recalc();toast('Modell übernommen – siehe Modul 7.')}
+ else if(b.dataset.jump){e.preventDefault();const t=$(b.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(b.dataset.sug){const s=fixSuggest()[+b.dataset.sug];if(s){S.fix.push({n:s.l[0].t.slice(0,40),a:Math.round(s.avg*100)/100,c:false,s:0});s.l.forEach(x=>x.c='Fixkosten');touch();show();toast('Zu den Fixkosten hinzugefügt.')}}
+ else if(b.dataset.rule){const x=S.tx.find(t=>t.id===b.dataset.rule);if(!x)return;const kw=x.t.split('·')[0].trim().toLowerCase().split(/\s+/).slice(0,2).join(' ');
+  const r=await ask({title:'Regel anlegen',text:'Alle Umsätze, deren Text dieses Stichwort enthält, bekommen die Kategorie „'+x.c+'“.',fields:[{l:'Stichwort',v:kw}],buttons:[{l:'Abbrechen',v:null},{l:'Anlegen',v:true,p:1,check:v=>v[0].trim()?'':'Bitte ein Stichwort eingeben.'}]});
+  if(r.v){S.rules.unshift({k:r.vals[0].trim().toLowerCase(),c:x.c});let n=0;S.tx.forEach(t=>{if(t.c==='Nicht zugeordnet'&&(' '+t.t.toLowerCase()+' ').includes(r.vals[0].trim().toLowerCase())){t.c=x.c;n++}});touch();show();toast('Regel angelegt, '+n+' weitere zugeordnet.')}}
+});
+addEventListener('hashchange',show);
+$('bSave').addEventListener('click',doSave);
+
+function migrate(d){const D=def();const s={...D,...d};s.meta={...D.meta,...(d.meta||{})};s.inc={...D.inc,...(d.inc||{})};if(!Array.isArray(s.inc.dis)||s.inc.dis.length!==s.inc.kids.length)s.inc.dis=s.inc.kids.map((k,i)=>!!(s.inc.dis&&s.inc.dis[i]));s.acc={...D.acc,...(d.acc||{})};['tx','rules','accts'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=D[k]});if(!s.maps)s.maps={};s.v=2;return s}
+async function boot(){
+ $('ver').textContent=VERSION;
+ await DB.open();
+ DEV=(await DB.get('dev'))||(/iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':/Windows/.test(navigator.userAgent)?'PC':/Mac/.test(navigator.userAgent)?'Mac':'Gerät');
+ const st=await DB.get('state');S=st&&st.v?migrate(st):def();
+ const h=await DB.get('fsh');if(h&&h.getFile)FS.handle=h;
+ show();
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ addEventListener('beforeunload',()=>{clearTimeout(wT);DB.set('state',S)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(wT);DB.set('state',S)}});
+}
+boot();
+}
+</script>
+</body>
+</html>
