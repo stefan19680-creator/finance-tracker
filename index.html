@@ -511,7 +511,7 @@ const PLAN=[
 </script>
 <script>
 {
-const VERSION='1.0.2';
+const VERSION='1.1.0';
 const MONL=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const MON=['Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const SPECIAL=['Fixkosten','Jahreskosten','Sparen & Umbuchung','Einnahme','Ignorieren','Nicht zugeordnet'];
@@ -844,7 +844,85 @@ rout(){
 };
 const NEW={kids:()=>8,fix:()=>({n:'',a:0,c:false,s:0}),year:()=>({n:'',a:0,m:-1}),bud:()=>({n:'',p:0,i:0}),pots:()=>({n:'',g:1000,h:0,m:12}),debts:()=>({n:'',b:0,r:0,m:0})};
 
-/* ---------- CSV-Import ---------- */
+/* ---------- CSV-, Excel- und PDF-Import ---------- */
+/* PDF-Kontoauszug → Zeilen [Datum, Text, Betrag]. Reine Funktion, ohne Browser-Abhängigkeiten. */
+const PDFP=(()=>{
+ const MO={jan:1,jän:1,jaen:1,feb:2,mar:3,mär:3,maer:3,apr:4,may:5,mai:5,jun:6,jul:7,aug:8,sep:9,oct:10,okt:10,nov:11,dec:12,dez:12};
+ const AMT=/^[+\-−]?\s?(?:€|EUR)?\s?\d{1,3}(?:[.,\u00a0\u202f ]\d{3})*[.,]\d{2}\s?(?:€|EUR)?\s?[+\-−]?$/i;
+ const SKIP=/kontostand|saldo\s*(alt|neu|vortrag)|alter saldo|neuer saldo|übertrag|zwischensumme|^summe|gesamtsumme|opening balance|closing balance|anfangssaldo|endsaldo|anfangsbestand|endbestand|seite\s*\d+|page\s*\d+\s*(of|von)|auszug\s*nr|verfügbarer betrag|rahmen/i;
+ const COL={out:/^(soll|belastung|lastschrift|money out|ausgehend|ausgang|abgang|ausgaben|out)$/i,inn:/^(haben|gutschrift|money in|eingehend|eingang|zugang|einnahmen|in)$/i,bal:/^(saldo|balance|kontostand|stand)$/i,amt:/^(betrag|amount|umsatz|betrag in eur|betrag eur)$/i};
+ const INC=/gehalt|lohn|bezug|gutschrift|familienbeihilfe|kinderbetreuungsgeld|rückerstattung|erstattung|refund|top-?up|aufladung|zinsen|eingang|money added|payment from|überweisung von/i;
+ // Datum am Zeilenanfang erkennen. Liefert {y,m,d,len} (len = Anzahl verbrauchter Tokens) oder null
+ function dateAt(t){
+  const j=(n)=>t.slice(0,n).join(' ');let m;
+  for(const n of [1,2,3,4]){const s=j(n);
+   if((m=/^(\d{1,2})\.(\d{1,2})\.?(\d{4}|\d{2})?$/.exec(s))&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12)return{d:+m[1],m:+m[2],y:m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0,len:n};
+   if(m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s))return{y:+m[1],m:+m[2],d:+m[3],len:n};
+   if(m=/^(\d{1,2})\.?\s+([a-zäö]{3,9})\.?,?\s+(\d{4})$/i.exec(s)){const mo=MO[m[2].toLowerCase().slice(0,3)]||MO[m[2].toLowerCase().slice(0,4)];if(mo)return{d:+m[1],m:mo,y:+m[3],len:n}}
+   if(m=/^([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(s)){const mo=MO[m[1].toLowerCase().slice(0,3)];if(mo)return{d:+m[2],m:mo,y:+m[3],len:n}}
+  }
+  return null}
+ const isDateTok=s=>{const m=/^(\d{1,2})\.(\d{1,2})\.?(\d{2}|\d{4})?$/.exec(s);if(m)return +m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12;return /^\d{4}-\d{2}-\d{2}$/.test(s)};
+ function amtVal(s){let t=s.replace(/[€\s\u00a0\u202f]|EUR/gi,'');const neg=/^[-−]|[-−]$/.test(t),pos=/^\+|\+$/.test(t);t=t.replace(/[+\-−]/g,'');
+  const lc=t.lastIndexOf(','),ld=t.lastIndexOf('.');if(lc>ld)t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');
+  const v=parseFloat(t);return{v,sign:neg?-1:pos?1:0}}
+ // Tokens einer Zeile zusammenführen: pdf.js liefert manchmal "1.234" ",56" oder "€" "42.50" getrennt
+ function merge(items){const out=[];for(const it of items){const s=it.s.trim();if(!s)continue;const last=out[out.length-1];
+   if(last&&it.x-(last.x+last.w)<2.5&&/[\d€,.\-+]$/.test(last.s)&&/^[\d€,.\-+]/.test(s)&&!(/\d{2}$/.test(last.s)&&/^\d{2}\./.test(s))){last.s+=s;last.w=it.x+it.w-last.x}
+   else out.push({s,x:it.x,w:it.w})}
+  // Tokens mit Leerzeichen innen aufteilen (z. B. "02.12 BILLA DANKT"), Positionen grob schätzen
+  const res=[];for(const o of out){const parts=o.s.split(/\s{1,}/);if(parts.length===1||AMT.test(o.s)){res.push(o);continue}
+   // Beträge mit Leerzeichen ("42,50 €") zusammenhalten
+   const joined=[];for(let i=0;i<parts.length;i++){const p=parts[i];const nx=parts[i+1];if(nx&&/^(€|EUR|[-+])$/i.test(nx)&&AMT.test(p+' '+nx)){joined.push(p+' '+nx);i++}else if(nx&&/^(€|EUR)$/i.test(p)&&AMT.test(p+' '+nx)){joined.push(p+' '+nx);i++}else joined.push(p)}
+   const cw=o.w/Math.max(1,o.s.length);let pos=0;for(const p of joined){const idx=o.s.indexOf(p,pos);res.push({s:p,x:o.x+idx*cw,w:p.length*cw});pos=idx+p.length}}
+  return res}
+ function lines(items){const byPage={};items.forEach(it=>(byPage[it.p]=byPage[it.p]||[]).push(it));const L=[];
+  Object.keys(byPage).sort((a,b)=>a-b).forEach(p=>{const its=byPage[p].filter(i=>i.s&&i.s.trim()).sort((a,b)=>b.y-a.y||a.x-b.x);let cur=null;
+   for(const it of its){if(!cur||Math.abs(cur.y-it.y)>3){cur={y:it.y,p:+p,items:[]};L.push(cur)}cur.items.push(it)}});
+  L.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.tok=merge(l.items)});return L}
+ function parse(items){
+  const L=lines(items);
+  // Belegjahr: späteste vollständige Datumsangabe im Dokument
+  let ref=null;for(const l of L)for(const t of l.tok){const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t.s)||/^(\d{4})-(\d{2})-(\d{2})$/.exec(t.s);if(m){const d=m[1].length===4?{y:+m[1],m:+m[2]}:{y:+m[3],m:+m[2]};if(!ref||d.y*12+d.m>ref.y*12+ref.m)ref=d}}
+  if(!ref){const tx=L.map(l=>l.tok.map(t=>t.s).join(' ')).join(' ');const m=/(20\d{2})/.exec(tx);ref={y:m?+m[1]:new Date().getFullYear(),m:12}}
+  // Spaltenköpfe suchen
+  let cols=null;
+  for(const l of L){const c={};let hits=0;for(const t of l.tok){const s=t.s.replace(/[:()]/g,'').trim();for(const k in COL)if(COL[k].test(s)&&c[k]==null){c[k]=t.x+t.w/2;hits++}}
+   // zweiteilige Köpfe wie "Money out"
+   const txt=l.tok.map(t=>t.s).join(' ');if(/money out/i.test(txt)&&c.out==null){const t=l.tok.find(t=>/^money$/i.test(t.s)&&/out/i.test((l.tok[l.tok.indexOf(t)+1]||{}).s||''));if(t){c.out=t.x+t.w;hits++}}
+   if(/money in/i.test(txt)&&c.inn==null){const t=l.tok.find(t=>/^money$/i.test(t.s)&&/^in$/i.test((l.tok[l.tok.indexOf(t)+1]||{}).s||''));if(t){c.inn=t.x+t.w;hits++}}
+   if(hits>=2&&(c.out!=null||c.inn!=null||c.amt!=null)){cols=c;break}}
+  const rows=[];let last=null,unsigned=0;
+  for(const l of L){const tok=l.tok;if(!tok.length)continue;const txt=tok.map(t=>t.s).join(' ');
+   const dt=dateAt(tok.map(t=>t.s));
+   const amts=tok.map((t,i)=>({t,i})).filter(o=>AMT.test(o.t.s)&&!isDateTok(o.t.s));
+   if(SKIP.test(txt)){last=null;continue}
+   if(dt&&amts.length){
+    let y=dt.y||ref.y;if(!dt.y&&dt.m>ref.m+1)y=ref.y-1;
+    const iso=`${y}-${String(dt.m).padStart(2,'0')}-${String(dt.d).padStart(2,'0')}`;
+    let pick=null,val=null;
+    if(cols){const cand=amts.map(o=>{const cx=o.t.x+o.t.w/2;let best=null,bd=1e9;for(const k in cols){const d=Math.abs(cols[k]-cx);if(d<bd){bd=d;best=k}}return{...o,k:best}}).filter(o=>o.k!=='bal');
+     const o=cand[0];if(o){const a=amtVal(o.t.s);pick=o;val=o.k==='out'?-Math.abs(a.v):o.k==='inn'?Math.abs(a.v):a.sign?a.sign*Math.abs(a.v):null;if(val==null){val=a.v;unsigned++;o.u=1}}}
+    if(!pick){const o=amts.length>1&&!cols?amts[0]:amts[0];const a=amtVal(o.t.s);pick=o;if(a.sign)val=a.sign*Math.abs(a.v);else{val=a.v;unsigned++;pick.u=1}}
+    const textToks=tok.slice(dt.len).filter((t,i)=>!amts.some(a=>a.t===t)&&!isDateTok(t.s));
+    const r={d:iso,t:textToks.map(t=>t.s).join(' ').replace(/\s+/g,' ').trim(),a:val,u:!!pick.u};
+    rows.push(r);last=r}
+   else if(last&&!dt&&!amts.length&&txt.length<120&&last.t.length<160){last.t=(last.t+' '+txt).trim()}
+   else last=dt?null:last}
+  rows.forEach(r=>{if(r.u&&r.a>0&&!INC.test(r.t))r.a=-r.a});
+  return{rows,unsigned,cols:!!cols,ref}}
+ return{parse}})();
+
+let PDFJS=null;
+async function loadPdfjs(){if(PDFJS)return PDFJS;const m=await import(new URL('pdf.min.mjs',location.href).href);m.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs',location.href).href;PDFJS=m;return m}
+async function pdfItems(buf){
+ const pdfjs=await loadPdfjs();
+ const task=pdfjs.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,enableXfa:false});
+ task.onPassword=async(update,reason)=>{const r=await ask({title:'PDF ist passwortgeschützt',text:reason===2?'Falsches Passwort – bitte nochmal.':'Gib das Passwort des Kontoauszugs ein.',fields:[{l:'Passwort',t:'password',ac:'off'}],buttons:[{l:'Abbrechen',v:null},{l:'Öffnen',v:true,p:1}]});if(r.v)update(r.vals[0]);else task.destroy()};
+ const doc=await task.promise;const items=[];
+ for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();tc.items.forEach(it=>{if(it.str!=null)items.push({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0,p})})}
+ doc.destroy();return items}
+
 const CSV={pending:null};
 function decodeBuf(buf){const u=new Uint8Array(buf);
  if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u.subarray(2));
@@ -899,6 +977,7 @@ function buildTx(P,acc){const m=P.map,out=[];let skip=0,cur=0;
   if(m.cur>=0&&r[m.cur]&&!/^eur$/i.test(r[m.cur].trim())){cur++;continue}
   const d=pDt(r[m.date]);let a=pAmt(r[m.amount]);if(!d||!isFinite(a)){skip++;continue}
   if(m.fee>=0){const f=pAmt(r[m.fee]);if(isFinite(f)&&f)a-=Math.abs(f)}
+  if(P.flip)a=-a;
   const t=[r[m.t1],m.t2>=0?r[m.t2]:'',m.type>=0?r[m.type]:''].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
   out.push({d,a:Math.round(a*100)/100,t,acc})}
  return{out,skip,cur}}
@@ -909,6 +988,15 @@ function importTx(list){const ids=new Set(S.tx.map(x=>x.id));let n=0,dup=0;list.
 const sig=h=>h.map(x=>x.trim().toLowerCase()).join('|');
 async function handleCSV(files){
  for(const f of files){let rows;const buf=await f.arrayBuffer();const u8=new Uint8Array(buf);
+  if(u8[0]===0x25&&u8[1]===0x50&&u8[2]===0x44&&u8[3]===0x46){
+   toast('PDF wird gelesen …');let items;
+   try{items=await pdfItems(buf)}catch(e){toast(f.name+': PDF konnte nicht gelesen werden.');continue}
+   if(!items.some(i=>i.s&&i.s.trim())){await ask({title:'Kein Text im PDF',text:'Dieses PDF enthält nur ein Bild (z. B. ein Scan) und keinen lesbaren Text. Bitte den Kontoauszug direkt aus George bzw. Revolut als PDF oder CSV herunterladen.'});continue}
+   const r=PDFP.parse(items);
+   if(!r.rows.length){await ask({title:'Keine Buchungen erkannt',text:'In diesem PDF wurden keine Zeilen mit Datum und Betrag gefunden. Am zuverlässigsten ist der CSV-Export aus George bzw. der Excel-/CSV-Kontoauszug aus Revolut.'});continue}
+   const hdr=['Datum','Text','Betrag'];
+   CSV.pending={name:f.name,pdf:true,flip:false,info:r,rows:[hdr,...r.rows.map(x=>[x.d,x.t,String(x.a)])],hi:0,hdr,map:{date:0,amount:2,t1:1,t2:-1,fee:-1,state:-1,cur:-1,type:-1},acc:/revolut/i.test(f.name)||items.some(i=>/revolut/i.test(i.s))?'Revolut':S.accts[0]};
+   show();continue}
   if(u8[0]===0x50&&u8[1]===0x4B){try{rows=await readXlsx(buf)}catch(e){toast(f.name+': Excel-Datei konnte nicht gelesen werden. Bitte als CSV exportieren.');continue}}
   else{const txt=decodeBuf(buf);rows=parseCSV(txt,detectDelim(txt))}
   if(!rows.length){toast(f.name+': leer');continue}
@@ -917,7 +1005,7 @@ async function handleCSV(files){
   if(known&&CSV.pending.map.date>=0&&CSV.pending.map.amount>=0){commitCSV(true)}else{show()}
  }}
 function commitCSV(silent){const P=CSV.pending;if(!P)return;if(P.map.date<0||P.map.amount<0){toast('Bitte Datum und Betrag zuordnen.');return}
- const r=buildTx(P,P.acc);const res=importTx(r.out);S.maps[sig(P.hdr)]={map:P.map,acc:P.acc};CSV.pending=null;touch();
+ const r=buildTx(P,P.acc);const res=importTx(r.out);if(!P.pdf)S.maps[sig(P.hdr)]={map:P.map,acc:P.acc};CSV.pending=null;touch();
  if(r.out.length&&!S.txMonth)S.txMonth=r.out[0].d.slice(0,7);
  show();toast(`${P.name}: ${res.n} neue Umsätze${res.dup?', '+res.dup+' schon vorhanden':''}${r.skip?', '+r.skip+' übersprungen':''}${r.cur?', '+r.cur+' in Fremdwährung ignoriert':''}.`)}
 function fixSuggest(){const g={};S.tx.filter(x=>x.a<0&&x.c!=='Sparen & Umbuchung'&&x.c!=='Ignorieren').forEach(x=>{const k=x.t.toLowerCase().replace(/[0-9]+/g,'').replace(/[^a-zäöüß& ]/g,' ').split(/\s+/).filter(w=>w.length>2).slice(0,3).join(' ');if(!k)return;(g[k]=g[k]||[]).push(x)});
@@ -927,6 +1015,13 @@ function fixSuggest(){const g={};S.tx.filter(x=>x.a<0&&x.c!=='Sparen & Umbuchung
   .sort((a,b)=>b.avg-a.avg).slice(0,15)}
 function viewTx(){
  const P=CSV.pending;
+ if(P&&P.pdf){const n=P.rows.length-1;
+  return `<div class="mhead"><span class="k">PDF-Import · ${esc(P.name)}</span><h2>${n} Buchungen erkannt</h2><p>Bitte kurz prüfen: Stimmen Datum, Text und vor allem das Vorzeichen? Ausgaben müssen ein Minus haben, Gutschriften ein Plus.${P.info.cols?' Die Spalten wurden über die Tabellenköpfe erkannt.':''}${P.info.unsigned?' Bei '+P.info.unsigned+' Beträgen stand kein Vorzeichen im PDF – sie wurden als Ausgabe gewertet, außer der Text deutet auf eine Gutschrift hin (z. B. Gehalt, Familienbeihilfe).':''}</p></div>
+  <div class="tool"><div class="fields"><label>Konto<select id="cAcc">${S.accts.map(a=>`<option${a===P.acc?' selected':''}>${esc(a)}</option>`).join('')}</select></label></div>
+  <label class="chk"><input type="checkbox" id="cFlip" ${P.flip?'checked':''}> Alle Vorzeichen umkehren</label>
+  <h3 style="font-size:19px;margin-top:16px">Vorschau</h3><div class="scroll"><table><thead><tr><th>Datum</th><th>Text</th><th class="r">Betrag</th></tr></thead><tbody id="cPrev"></tbody></table></div>
+  <p class="hint" style="margin-top:10px">Einzelne falsche Vorzeichen? Importieren und die Buchung danach als „Einnahme“ oder „Ignorieren“ kennzeichnen. Wenn viel nicht stimmt, ist der CSV-Export zuverlässiger.</p>
+  <div class="pager"><button class="btn" type="button" id="cCancel">Abbrechen</button><button class="btn p" type="button" id="cOk">Importieren</button></div></div>`}
  if(P){const opt=(sel,none)=>`${none?'<option value="-1">– keine –</option>':''}`+P.hdr.map((h,i)=>`<option value="${i}"${sel===i?' selected':''}>${esc(h||'Spalte '+(i+1))}</option>`).join('');
   const prev=P.rows.slice(P.hi+1,P.hi+6);
   return `<div class="mhead"><span class="k">CSV-Import · ${esc(P.name)}</span><h2>Spalten zuordnen</h2><p>Die App hat die Spalten so erkannt. Prüft kurz, ob Datum, Betrag und Text stimmen. Die Zuordnung wird für dieses Dateiformat gespeichert – beim nächsten Import geht es automatisch.</p></div>
@@ -950,9 +1045,9 @@ function viewTx(){
  const budSum=S.bud.map(b=>[b.n,sums[b.n]||0]);const mx=Math.max(...budSum.map(b=>b[1]),...S.bud.map(b=>b.p),1);
  const sug=fixSuggest();
  const mLab=m=>{const[y,mm]=m.split('-');return MONL[+mm-1]+' '+y};
- return `<div class="mhead"><span class="k">Kontoauszüge · alles bleibt auf diesem Gerät</span><h2>Umsätze</h2><p>Exportiert eure Umsätze als CSV (oder Excel) aus George und aus der Revolut-App und ladet sie hier. Die Datei wird nur im Browser gelesen – nichts wird hochgeladen.</p></div>
+ return `<div class="mhead"><span class="k">Kontoauszüge · alles bleibt auf diesem Gerät</span><h2>Umsätze</h2><p>Ladet eure Kontoauszüge als PDF – oder, noch zuverlässiger, als CSV/Excel-Export aus George und Revolut. Die Datei wird nur im Browser gelesen – nichts wird hochgeladen.</p></div>
  <div class="tool"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
- <label class="btn p" style="cursor:pointer">CSV- oder Excel-Dateien wählen<input type="file" id="csvIn" accept=".csv,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
+ <label class="btn p" style="cursor:pointer">Kontoauszug wählen (PDF, CSV, Excel)<input type="file" id="csvIn" accept=".csv,.xlsx,.pdf,text/csv,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
  <span class="hint" style="margin:0">${S.tx.length} Umsätze gespeichert</span>
  ${S.tx.length?'<button class="btn s" type="button" id="txClear">Alle Umsätze löschen</button>':''}</div>
  <p class="hint" style="margin-top:10px">Konten für die Zuordnung: ${S.accts.map((a,i)=>`<input type="text" data-p="accts.${i}" value="${esc(a)}" aria-label="Kontoname" style="max-width:220px;display:inline-block;margin:2px">`).join('')}</p></div>
@@ -976,8 +1071,8 @@ function viewTx(){
 }
 function bindTx(){
  const P=CSV.pending;
- if(P){const prev=()=>{const r=buildTx({...P,rows:P.rows.slice(0,P.hi+7)},P.acc);$('cPrev').innerHTML=r.out.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t)}</td><td class="r">${eur(x.a,1)}</td></tr>`).join('')||'<tr><td colspan="3">Keine gültigen Zeilen – bitte Spalten prüfen.</td></tr>'};
-  prev();document.querySelectorAll('[data-cm]').forEach(s=>s.addEventListener('change',()=>{P.map[s.dataset.cm]=+s.value;prev()}));
+ if(P){const prev=()=>{const r=buildTx({...P,rows:P.pdf?P.rows:P.rows.slice(0,P.hi+7)},P.acc);$('cPrev').innerHTML=r.out.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t)}</td><td class="r">${eur(x.a,1)}</td></tr>`).join('')||'<tr><td colspan="3">Keine gültigen Zeilen – bitte Spalten prüfen.</td></tr>'};
+  prev();const fl=$('cFlip');if(fl)fl.addEventListener('change',()=>{P.flip=fl.checked;prev()});document.querySelectorAll('[data-cm]').forEach(s=>s.addEventListener('change',()=>{P.map[s.dataset.cm]=+s.value;prev()}));
   $('cAcc').addEventListener('change',e=>P.acc=e.target.value);$('cOk').addEventListener('click',()=>commitCSV());$('cCancel').addEventListener('click',()=>{CSV.pending=null;show()});return}
  $('csvIn').addEventListener('change',e=>{handleCSV([...e.target.files]);e.target.value=''});
  const m=$('txM');if(!m)return;

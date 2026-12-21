@@ -1,7 +1,7 @@
 // Geld mit System – Service Worker: macht die App offline-fähig.
 // Er speichert nur die Programmdateien, niemals eure Daten, und lädt nichts von fremden Servern.
-const CACHE = 'gms-1.0.2';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'gms-1.1.0';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './pdf.min.mjs', './pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
